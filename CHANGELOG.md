@@ -1,3 +1,18 @@
+## 2.3.5
+
+- Added support for looping over a `Map`, whose keys are converted to strings.
+- Fixed a settings contamination bug by changing the template root and caching that a render picks up from the model, through Express' `settings.views` and `view cache` or the model's `cache`, to apply to that render alone. They used to change Teddy's settings for every render after it. Call `setTemplateRoot` or `setCacheTemplates` to change them for good.
+- Fixed a dynamic `<include>`, such as `<include src="{page}">`, keeping a compiled copy of every name the model gave it, including names of templates that don't exist. A model built from the request could grow the server's memory without limit. Only templates that exist are kept now, up to 1000 per include.
+- Fixed a template that includes another not picking up the included template's new markup after `setTemplate` replaced it. The same applied with template caching off to a template passed as markup, or registered with `setTemplate`, that included a file which then changed.
+- Fixed a function in the model making the render throw when a `{variable}` named it. A function now writes as `[Function]`, and never as its source code. A `BigInt` or `Symbol` no longer throws either.
+- Fixed `{variables}` and conditions on the server finding properties every JavaScript object inherits, such as `{constructor}` writing `function Object() { [native code] }` and `<if toString>` being true. They now resolve as they do in the browser: as not being in the model.
+- Fixed `render` throwing when its model was `null`, and when Express' `views` setting was an array.
+- Fixed conditions comparing against a value holding a colon, such as `<if url="https://example.com">` or `<if time="10:30">`, always being false. Only a colon in the condition's name is rejected now.
+- Fixed conditions comparing against a value holding `=`, such as `<if q="a=b">`, dropping the `=` and comparing against `ab`. A value ending in `=` is no longer rejected.
+- Fixed a one-line if outcome holding `=` or quotes in its value, such as `true="data-x='a=b'"`, being cut short at the second `=` and losing every quote in it.
+- Fixed the model sent to a hydrating component writing `<` as it is, so a value holding `<!--` or `<script` could change how the browser read the rest of the script. Every `<` is written as `\u003c` now.
+- Updated dependencies.
+
 ## 2.3.4
 
 - Breaking: Changed an `<include>` whose `src` comes from a `{variable}`, such as `<include src="{page}">`, to only load files inside the template root. A value from the model that climbed out with `..` or was an absolute path could read and render any `.html` file on the server. A `src` with no variable in it, such as `<include src="../shared/header">`, can still point outside the root.

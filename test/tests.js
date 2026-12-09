@@ -564,6 +564,35 @@ export default [
         template: 'conditionals/ifJSONStringPrintJSONString',
         run: async (teddy, template, model, assert, expected) => assert(teddy.render(template, model), expected),
         expected: '<pre>{"content":{"appTitle":"Some App","pageTitle":"{content.appTitle}"},"currentYear":1858,"mainDomain":"localhost:43711","NODE_ENV":"development"}</pre>'
+      },
+      {
+        // a colon was rejected anywhere in a condition but its not: prefix, so a value holding one, as a url or a time of day does, could never match
+        message: 'should compare a condition against a value holding a colon',
+        run: async (teddy, template, model, assert, expected) => assert(teddy.render('<if url="https://example.com"><p>url</p></if><if time="10:30"><p>time</p></if><unless url="http://other"><p>other</p></unless>', { url: 'https://example.com', time: '10:30' }), expected),
+        expected: '<p>url</p><p>time</p><p>other</p>'
+      },
+      {
+        // the value was rebuilt with its = characters dropped, so a="x=y" compared against xy
+        message: 'should compare a condition against a value holding or ending in =',
+        run: async (teddy, template, model, assert, expected) => assert(teddy.render('<if q="a=b"><p>a=b</p></if><if q2="ab"><p>wrong</p></if><if token="abc="><p>token</p></if>', { q: 'a=b', q2: 'a=b', token: 'abc=' }), expected),
+        expected: '<p>a=b</p><p>token</p>'
+      },
+      {
+        message: 'should compare a one-line if against a value holding a colon',
+        run: async (teddy, template, model, assert, expected) => assert(teddy.render('<p if-url="https://example.com" true="class=\'yes\'" false="class=\'no\'">x</p>', { url: 'https://example.com' }), expected),
+        expected: '<p class="yes">x</p>'
+      },
+      {
+        // an outcome was split at every = and lost every quote in it
+        message: 'should keep the = characters and inner quotes of a one-line if outcome\'s value',
+        run: async (teddy, template, model, assert, expected) => assert(teddy.render('<p if-something true="data-x=\'a=b\'" false="class=no">x</p>', model), expected),
+        expected: '<p data-x="a=b">x</p>'
+      },
+      {
+        // the code emitted on the server read these off what every object inherits, where the tree walker never did
+        message: 'should treat a condition naming a property every object inherits as not being in the model',
+        run: async (teddy, template, model, assert, expected) => assert(teddy.render('<if toString><p>wrong</p></if><else><p>right</p></else><if constructor><p>wrong</p></if><if letters.map><p>wrong</p></if>', model), expected),
+        expected: '<p>right</p>'
       }
     ]
   },
@@ -759,6 +788,34 @@ export default [
         template: 'includes/includeOneLineOnlyFalse',
         run: async (teddy, template, model, assert, expected) => assert(teddy.render(template, model), expected),
         expected: '<p></p>'
+      },
+      {
+        // an include is compiled into the template that includes it, which kept the old markup when setTemplate replaced the included template
+        message: 'should render an included template\'s new markup once setTemplate replaces it',
+        run: async (teddy, template, model, assert, expected) => {
+          teddy.setTemplate('misc/reviewParent', '<div><include src="misc/reviewChild"></include></div>')
+          teddy.setTemplate('misc/reviewChild', '<p>first</p>')
+          const first = teddy.render('misc/reviewParent', {})
+          teddy.setTemplate('misc/reviewChild', '<p>second</p>')
+          const second = teddy.render('misc/reviewParent', {})
+          delete teddy.getTemplates()['misc/reviewParent']
+          delete teddy.getTemplates()['misc/reviewChild']
+          assert(first + second, expected)
+        },
+        expected: '<div><p>first</p></div><div><p>second</p></div>'
+      },
+      {
+        // a dynamic include kept what it rendered for every name it was given, a missing one included, so a name the model made up was kept forever and a template registered under it later was never seen
+        message: 'should not keep a dynamic include\'s answer for a template that does not exist',
+        run: async (teddy, template, model, assert, expected) => {
+          const page = '<div><include src="{page}"></include></div>'
+          const missing = teddy.render(page, { page: 'misc/reviewLater' })
+          teddy.setTemplate('misc/reviewLater', '<p>here now</p>')
+          const found = teddy.render(page, { page: 'misc/reviewLater' })
+          delete teddy.getTemplates()['misc/reviewLater']
+          assert(missing.includes('not found') && found === '<div><p>here now</p></div>', expected)
+        },
+        expected: true
       }
     ]
   },
@@ -1481,6 +1538,38 @@ export default [
         template: 'misc/emptyStringVariableFlags',
         run: async (teddy, template, model, assert, expected) => assert(teddy.render(template, model), expected),
         expected: '<p></p><p></p><p></p><p></p><p></p><p></p><p></p><p></p>'
+      },
+      {
+        // the code emitted on the server read these off what every object inherits, where the tree walker never did
+        message: 'should treat a {variable} naming a property every object inherits as not being in the model',
+        run: async (teddy, template, model, assert, expected) => assert(teddy.render('<p>{constructor} {toString} {letters.map} {something.constructor.name} {__proto__}</p>', model), expected),
+        expected: '<p>{constructor} {toString} {letters.map} {something.constructor.name} {__proto__}</p>'
+      },
+      {
+        message: 'should treat a {variable} naming an inherited property inside a loop as not being in the model',
+        run: async (teddy, template, model, assert, expected) => assert(teddy.render('<loop through="letters" val="letter"><i>{letter.toUpperCase}</i></loop>', model), expected),
+        expected: '<i>{letter.toUpperCase}</i><i>{letter.toUpperCase}</i><i>{letter.toUpperCase}</i>'
+      },
+      {
+        // a function made the render throw, and written raw it would have been its source code
+        message: 'should write a function in the model as [Function], escaped or raw, and never as its source',
+        run: async (teddy, template, model, assert, expected) => assert(teddy.render('<p>{fn} {fn|s} {fn|p}</p>', { fn: function secret () { return 'source' } }), expected),
+        expected: '<p>[Function] [Function] [Function]</p>'
+      },
+      {
+        message: 'should write a BigInt or a Symbol in the model rather than throwing',
+        run: async (teddy, template, model, assert, expected) => assert(teddy.render('<p>{big} {sym}</p>', { big: BigInt(10), sym: Symbol('<b>') }), expected),
+        expected: '<p>10 Symbol(&lt;b&gt;)</p>'
+      },
+      {
+        message: 'should render against an empty model when the model is null',
+        run: async (teddy, template, model, assert, expected) => assert(teddy.render('<p>{a}</p>', null), expected),
+        expected: '<p>{a}</p>'
+      },
+      {
+        message: 'should loop over a Map with its keys and values',
+        run: async (teddy, template, model, assert, expected) => assert(teddy.render('<loop through="m" key="k" val="v"><i>{k}={v}</i></loop><loop through="m" val="v"><b>{v}</b></loop>', { m: new Map([['a', 1], ['b', 2]]) }), expected),
+        expected: '<i>a=1</i><i>b=2</i><b>1</b><b>2</b>'
       }
       // ,{
       //   message: '',
@@ -1616,6 +1705,41 @@ export default [
           assert(`${first} ${second}`, expected)
         },
         expected: '<p>first</p> <p>second</p>'
+      },
+      {
+        // a template passed as markup is kept compiled even with caching off, and the file it included was compiled into it
+        message: 'should read a file included by a template passed as markup again after it changes, with caching off',
+        runNode: async (teddy, template, model, assert, expected) => {
+          const partial = 'test/templates/misc/cacheMarkupPartial.html'
+          fs.writeFileSync(partial, '<span>before</span>')
+          teddy.setCacheTemplates(false)
+          const page = '<div><include src="misc/cacheMarkupPartial"></include></div>'
+          teddy.render(page, {})
+          fs.writeFileSync(partial, '<span>after</span>')
+          const second = teddy.render(page, {})
+          fs.rmSync(partial)
+          assert(second, expected)
+        },
+        expected: '<div><span>after</span></div>'
+      },
+      {
+        // these were written into teddy's settings and left there for every render after
+        message: 'should apply the cache option and express settings to one render only',
+        runNode: async (teddy, template, model, assert, expected) => {
+          teddy.setCacheTemplates(false)
+          const root = teddy.params.templateRoot
+          teddy.render('<p>x</p>', { cache: true })
+          const cacheAfter = teddy.params.cacheTemplates
+          teddy.render('<p>x</p>', { settings: { views: '/somewhere/else', 'view cache': true } })
+          assert(cacheAfter === false && teddy.params.cacheTemplates === false && teddy.params.templateRoot === root, expected)
+        },
+        expected: true
+      },
+      {
+        // express allows views to be a list of directories, which path.resolve threw on
+        message: 'should take the template root from the first of express\'s views when it is a list',
+        runNode: async (teddy, template, model, assert, expected) => assert(teddy.render('misc/reviewViews', { settings: { views: ['test/templates', 'elsewhere'] } }), expected),
+        expected: '<p>from the first view directory</p>'
       }
     ]
   },
@@ -2573,6 +2697,18 @@ export default [
           assert(answers.join(', '), expected)
         },
         expected: 'refused, refused, refused'
+      },
+      {
+        // only </ was escaped, so <!-- or <script in a value changed how the browser read the rest of the script
+        message: 'should write every < in a hydrating component\'s model as \\u003c',
+        run: async (teddy, template, model, assert, expected) => {
+          teddy.setTemplate('misc/reviewCard', '<b>x</b>')
+          const rendered = teddy.render('<include src="misc/reviewCard" as="x-card" mode="light" hydrate="p"></include>', { p: '<!--<script></script>' })
+          delete teddy.getTemplates()['misc/reviewCard']
+          const payload = rendered.match(/class="teddy-component-model"[^>]*>(.*?)<\/script>/)[1]
+          assert(!payload.includes('<') && JSON.parse(payload).p === '<!--<script></script>', expected)
+        },
+        expected: true
       }
     ]
   },

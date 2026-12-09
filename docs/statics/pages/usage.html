@@ -402,6 +402,8 @@
 
       <p>We once again define a <code>through</code> attribute which we set to <code>through="names"</code> and a <code>val</code> attribute which we set to <code>val="description"</code> similar to the last example. However this time we've iterated over a JS object with named keys instead of a simple indexed array, so it is useful to define a <code>key</code> attribute in the <code><!--#<loop>--></code> tag to gain access to the name of the current iteration variable. We have defined it as <code>key="name"</code> in this example.</p>
 
+      <p>A <code>Set</code> is looped over like an array, and a <code>Map</code> like an object, with its keys converted to strings.</p>
+
       <p>Even complex, hierarchical data structures can be iterated over. For instance, suppose this JS model:</p>
 
       <pre><code class="language-javascript">objects = [{a:1, b:2, c:3}, {a:4, b:5, c:6}, {a:7, b:8, c:9}];
@@ -543,6 +545,8 @@
       <p>A <code>|p</code> variable is still escaped. To write its contents unescaped as well as unparsed, combine the two flags: <code>{varName|s|p}</code>.</p>
 
       <p>A variable's contents are parsed for <code>{variables}</code> of their own, so a value like <code>Hello {name}</code> writes the model's <code>name</code> in its place. Those nested variables are escaped along with the value around them, even when they're written with <code>|s</code>, so a value from the model can't make anything be written unescaped. Use <code>|p</code> for text that should be written exactly as it is, braces included, such as text a user typed.</p>
+
+      <p>Security note: because of this, a value that holds text a user typed can read anything else in the model. A comment of <code>Hi {apiKey}</code> written as <code>{comment}</code> writes the model's <code>apiKey</code> into the page. Always write text that came from a user with <code>|p</code>, as <code>{comment|p}</code>, and don't put anything in the model that the page shouldn't show.</p>
 
       <p>Note: Teddy tags will also not be parsed if they appear inside of elements that interpret child text as plain text, e.g. <code><!--#<style>--></code>, <code><!--#<script>--></code>, <code><!--#<textarea>--></code>, etc. Teddy will also not parse anything in a <code><!--#<pre>--></code> tag unless you add a <code>parse</code> attribute to the <code><!--#<pre>--></code> tag like <code><!--#<pre parse>--></code>.</p>
 

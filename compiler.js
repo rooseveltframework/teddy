@@ -118,6 +118,9 @@ const QUICK_VALUE_STOP = /[&<>"'{]/
 // values that came in through the model and have been compiled, kept against the value itself so a page rendering the same snippet over and over compiles it once
 const MAX_VALUE_TEMPLATES = 10000
 
+// the bodies a dynamic <include> keeps, one per template its src has resolved to. only templates that exist are kept, so the names a model can make up do not grow this, but a template root holding a great many templates still must not
+const MAX_DYNAMIC_BODIES = 1000
+
 // a value may refer to another value, which may refer to another, and so on. a value that comes round again is a loop the model cannot resolve, and it is reported rather than chased
 const MAX_VALUE_DEPTH = 1000
 
@@ -134,13 +137,21 @@ export function createCompiler (deps) {
     escapeEntities,
     conditionPath,
     evaluateConditional,
-    loadTemplate,
+    loadTemplate: load,
     parseVars,
     getAttribs,
     getOrSetObjectByDotNotation
   } = deps
 
   // #region compiling
+
+  // every template pulled in through an include is counted, so that a value from the model that included one is known not to be safe to keep compiled: the template it pulled in may change
+  let loads = 0
+  function loadTemplate (template, options) {
+    const markup = load(template, options)
+    if (markup !== null) loads++
+    return markup
+  }
 
   let token = TOKEN_CANDIDATES[0]
   const tokenFor = index => token + index + token
@@ -285,14 +296,14 @@ export function createCompiler (deps) {
       let name = rawName
       const not = name.startsWith('not:')
       if (not) name = name.slice(4)
-      // a colon anywhere but the not: prefix, or an equals sign in the name, is something the general path rejects outright and warns about, and a name holding a {variable} is not known until there is a model to read it from
+      // a colon anywhere in the name but the not: prefix is something the general path rejects outright and warns about, an equals sign in the name would be read as the start of the value, and a name holding a {variable} is not known until there is a model to read it from
       if (!name || name.includes(':') || name.includes('=') || hasVars(name)) return null
       if (!rawValue) {
         checks.push({ path: name, not, compare: null })
         continue
       }
-      // a value carrying a colon or an equals sign is also rejected by the general path, in its own particular way, and a value holding a {variable} is not known until there is a model to read it from. all three are left where their behavior is already written down
-      if (rawValue.includes(':') || rawValue.includes('=') || hasVars(rawValue)) return null
+      // a value holding a {variable} is not known until there is a model to read it from, so it is left to the general path
+      if (hasVars(rawValue)) return null
       checks.push({ path: name, not, compare: rawValue })
     }
     const shapeIsOne = checks.length === 1 && typeof checks[0] === 'object'
@@ -486,7 +497,10 @@ export function createCompiler (deps) {
   // confined is set for a src that came from the model, which is only ever read from inside the template root: see loadTemplate
   function includedMarkup (src, confined = false) {
     const markup = loadTemplate(src, { confined })
-    if (markup !== null) return markup
+    return markup !== null ? markup : missingMarkup(src)
+  }
+
+  function missingMarkup (src) {
     warn(params, `an <include> has a src set to a template that could not be found: ${src}`, 2)
     return params.includeNotFoundBehavior === 'display' ? `Template "${src}" not found!` : ''
   }
@@ -748,8 +762,12 @@ export function createCompiler (deps) {
     for (let i = 0; i < conditionals.length; i++) {
       const outcome = (outcomes >> i) & 1 ? conditionals[i].ifTrue : conditionals[i].ifFalse
       if (!outcome) continue
-      const parts = outcome.split('=')
-      probe(target).attr(parts[0], parts[1] ? parts[1].replace(/["']/g, '') : '')
+      // the attribute's name ends at the first =, and its value is everything after it, = characters included, with only the quotes around it taken off
+      const equals = outcome.indexOf('=')
+      const name = equals === -1 ? outcome : outcome.slice(0, equals)
+      let value = equals === -1 ? '' : outcome.slice(equals + 1)
+      if (value.length > 1 && (value[0] === '"' || value[0] === "'") && value[value.length - 1] === value[0]) value = value.slice(1, -1)
+      probe(target).attr(name, value)
     }
 
     const rebuilt = probe(target).toString()
@@ -946,8 +964,11 @@ export function createCompiler (deps) {
   function compileValue (text) {
     let nodes = valueTemplates.get(text)
     if (nodes !== undefined) return nodes
+    const loadsBefore = loads
     if (HAS_TEDDY_TAGS.test(text) && !isSelfContained(text)) nodes = null
     else nodes = compileTemplate(text)
+    // a value that pulled a template in through an include has that template compiled into it, and is not kept, so a change to the template is seen
+    if (loads !== loadsBefore) return nodes
     if (valueTemplates.size > MAX_VALUE_TEMPLATES) valueTemplates.clear()
     valueTemplates.set(text, nodes)
     return nodes
@@ -1199,8 +1220,8 @@ export function createCompiler (deps) {
       if (name !== raw) checkHydrateKey(resolveVars(node.src, model), resolveVars(node.element, model), node.hydrate.join(', '), name)
       sent[name] = getOrSetObjectByDotNotation(model, name)
     }
-    // the closing sequence of a script element is the one thing that could end the script early
-    const json = JSON.stringify(sent).replace(/<\//g, '<\\/')
+    // a < is what lets a value end the script early with </script>, or change how the browser reads the rest of it with <!-- or <script, so none is written: \u003c means the same thing to JSON.parse
+    const json = JSON.stringify(sent).replace(/</g, '\\u003c')
     // naming a slot that no component defines is what keeps this out of a default slot: an empty slot attribute means the default slot, the same as writing none at all, while an element naming a slot that is not there is assigned to nothing and rendered nowhere
     return `<script type="application/json" class="teddy-component-model" slot="teddy-component-model">${json}</script>`
   }
@@ -1327,6 +1348,8 @@ export function createCompiler (deps) {
       return null
     }
     if (collection instanceof Set) return [...collection]
+    // a map's entries are not its properties, so it is walked as an object of them. keys are written into the page as text anyway, so they're made strings
+    if (collection instanceof Map) return Object.fromEntries(collection)
     return collection
   }
 
@@ -1355,11 +1378,19 @@ export function createCompiler (deps) {
     if (body !== undefined) return body
     checkNotCycling(node.stack, src)
     const markup = loadTemplate(src, { confined: true })
-    body = markup === null
-      ? notFoundBody(src)
-      : compileTemplate(markup, node.stack.concat(src))
-    node.compiled.set(src, body)
+    // a name that is not a template is not kept: the model decides what it is, and keeping every name it ever made up would grow without end
+    if (markup === null) {
+      warn(params, `an <include> has a src set to a template that could not be found: ${src}`, 2)
+      return notFoundBody(src)
+    }
+    body = compileTemplate(markup, node.stack.concat(src))
+    keepDynamicBody(node, src, body)
     return body
+  }
+
+  function keepDynamicBody (node, key, body) {
+    if (node.compiled.size >= MAX_DYNAMIC_BODIES) node.compiled.clear()
+    node.compiled.set(key, body)
   }
 
   function renderDynamicInclude (node, model, scoped, state) {
@@ -1374,7 +1405,8 @@ export function createCompiler (deps) {
     let entry = node.compiled.get(key)
     if (entry === undefined) {
       checkNotCycling(node.stack, src)
-      const markup = includedMarkup(src, true)
+      const found = loadTemplate(src, { confined: true })
+      const markup = found === null ? missingMarkup(src) : found
       const nextStack = node.stack.concat(src)
       const openNodes = []
       pushText(openNodes, `<${element}${node.openTag}>${mode === 'light' ? '' : '<template shadowrootmode="open">'}`)
@@ -1383,7 +1415,8 @@ export function createCompiler (deps) {
         body: compileTemplate(mode === 'light' ? fallbackMarkup(markup) : markup, nextStack),
         fallbackNodes: mode === 'both' ? compileTemplate(fallbackMarkup(markup), nextStack) : null
       }
-      node.compiled.set(key, entry)
+      // as for a plain dynamic include, a name that is not a template is not kept
+      if (found !== null) keepDynamicBody(node, key, entry)
     }
 
     let out = renderNodes(entry.openNodes, model, state) + renderNodes(entry.body, scoped, state)

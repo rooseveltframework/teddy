@@ -15,6 +15,8 @@ let templates = {} // templates registered by hand with setTemplate, e.g. { "myT
 let fileCache = {} // templates that were read from the filesystem, kept only when template caching is switched on
 let compiledCache = new Map() // node trees built by the compiler, kept on the same terms as fileCache: only when template caching is switched on, so that editing a template still takes effect without a restart
 const maxCompiledCache = 10000 // a caller that renders markup passed in as a string rather than by name must not grow this without bound
+// the templates the one being compiled or rendered pulls in through <include>, recorded on its compiled entry. a static include is compiled into the template that includes it, so the entry is only as fresh as the templates it pulled in: setTemplate throws away every entry that pulled in the name it's given, and with caching off an entry that pulled in a file is compiled again rather than trusted
+let activeDeps = null
 // building a regular expression costs far more than using one, and a loop substitutes the same variables out of the same body on every iteration, so the patterns are compiled once and kept
 const varPatterns = new Map()
 function varPattern (source, escape) {
@@ -103,30 +105,16 @@ function removeTeddyComments (renderedTemplate) {
   let oldTemplate
   do {
     oldTemplate = renderedTemplate
-    let vars
 
-    // server-side comments
-    try {
-      vars = matchByDelimiter(renderedTemplate, '{!', '!}')
-    } catch (e) {
-      return renderedTemplate // it will match {! comments {! with comments in them !} !} but if there are unbalanced brackets, just return the original text
-    }
+    // server-side comments. {! comments {! with comments in them !} !} are matched whole, and a delimiter with nothing to pair with is left as text
+    let vars = matchByDelimiter(renderedTemplate, '{!', '!}')
     for (let i = 0; i < vars.length; i++) renderedTemplate = renderedTemplate.replace(`{!${vars[i]}!}`, '')
 
-    try {
-      vars = matchByDelimiter(renderedTemplate, '<!--!', '-->')
-    } catch (e) {
-      return renderedTemplate
-    }
+    vars = matchByDelimiter(renderedTemplate, '<!--!', '-->')
     for (let i = 0; i < vars.length; i++) renderedTemplate = renderedTemplate.replace(`<!--!${vars[i]}-->`, '')
 
     // <!--# escape --> blocks and <escape> tags
-    let firstMatch
-    try {
-      firstMatch = getFirstMatchByDelimiters(renderedTemplate, [['<!--#', '-->'], ['<escape>', '</escape>']])
-    } catch (e) {
-      return renderedTemplate
-    }
+    const firstMatch = getFirstMatchByDelimiters(renderedTemplate, [['<!--#', '-->'], ['<escape>', '</escape>']])
     let newContent = firstMatch
     if (firstMatch) {
       if (firstMatch.startsWith('<!--#')) {
@@ -148,12 +136,14 @@ function evaluateConditional (conditions, model, values) {
   for (let i = 0; i < conditionsLength; i++) {
     const condition = conditions[i]
     if (typeof condition === 'boolean') continue // if the condition is already a boolean then we don't need to reduce it to a boolean to evaluate it
-    // reject conditions with invalid formatting
-    if (condition.startsWith('=') || condition.endsWith('=')) {
-      if (params.verbosity > 1) console.warn('teddy encountered a conditional statement with "=" at the beginning or end of a condition.')
+    // reject conditions with invalid formatting. only the name is checked: what a condition compares against is the template's to choose, and a url or a time of day holds a colon, and base64 ends in =
+    const equals = condition.indexOf('=')
+    const conditionName = equals === -1 ? condition : condition.slice(0, equals)
+    if (conditionName === '') {
+      if (params.verbosity > 1) console.warn('teddy encountered a conditional statement with "=" at the beginning of a condition.')
       return false
     }
-    if (condition.includes(':') && !condition.startsWith('not:')) {
+    if (conditionName.includes(':') && !conditionName.startsWith('not:')) {
       if (params.verbosity > 1) console.warn('teddy encountered a conditional statement with a "not:" that isn\'t at the beginning of a condition.')
       return false
     }
@@ -215,10 +205,10 @@ function evaluateCondition (condition, model, values, index) {
   if (typeof condition === 'string' && condition.includes('=')) { // it's an equality check condition
     not = !!condition.startsWith('not:') // true if "not:" is present
     if (not) condition = condition.slice(4) // remove the :not prefix
-    const parts = condition.split('=') // something="Some content"
-    const cond = parts[0] // something
-    delete parts[0] // remove the something=
-    const val = parts.join('') // "Some content" — the path.join method ensures the string gets rebuilt even if it contains another = character
+    // something="Some content": the name ends at the first =, and everything after it is the value, = characters and all
+    const equals = condition.indexOf('=')
+    const cond = condition.slice(0, equals)
+    const val = condition.slice(equals + 1)
     const lookup = values ? values[index] : getOrSetObjectByDotNotation(model, cond)
     // the == is necessary because teddy does type-insensitive equality checks
     if (lookup == val) return !not // eslint-disable-line
@@ -236,12 +226,7 @@ function evaluateCondition (condition, model, values, index) {
 
 // render {variables}
 function parseVars (templateString, model) {
-  let vars
-  try {
-    vars = matchByDelimiter(templateString, '{', '}')
-  } catch (e) {
-    return templateString // it will match {vars{withVarsInThem}} but if there are unbalanced brackets, just return the original text
-  }
+  const vars = matchByDelimiter(templateString, '{', '}') // {vars{withVarsInThem}} are matched whole, and a brace with nothing to pair with is left as text
   for (let i = 0; i < vars.length; i++) {
     let match = vars[i]
     if (match === '') continue // empty {}
@@ -315,6 +300,9 @@ function holdOut (content) {
 function formatVariable (flags, value, model) {
   const { match, noparse, raw, hide, display } = flags
   let parsed = value
+  // a function's text is its source code, which is not something a page should ever be handed, so it writes as [Function] the way an object writes as [Object]. a symbol cannot be joined onto a string at all, so it's written as its description
+  if (typeof parsed === 'function') parsed = '[Function]'
+  else if (typeof parsed === 'symbol') parsed = String(parsed)
 
   if (noparse) {
     if (!parsed && !display && (params.emptyVarBehavior === 'hide' || hide)) parsed = '' // display empty string instead of the variable text verbatim if this setting is set
@@ -408,6 +396,8 @@ function escapeEntities (value) {
     return '[Object]' // just print that it is an object, do not print the contents
   } else if (value === undefined) return false // cannot escape on this value; undefined is falsy
   else if (typeof value === 'boolean' || typeof value === 'number') return value // cannot escape on these values; if it's already a boolean or a number just return it
+  else if (typeof value === 'function') return '[Function]' // never its source code
+  else if (typeof value !== 'string') value = String(value) // a bigint or a symbol, which the scan below cannot read until it is a string
 
   // the regular expression engine finds the entities, which it does far faster than stepping through the value in javascript, and the stretches between them are copied a piece at a time rather than a character at a time. one pass over the value either way, and a value with nothing to escape is returned as it came in
   needsEscaping.lastIndex = 0
@@ -436,6 +426,11 @@ function matchByDelimiter (input, openDelimiter, closeDelimiter) {
       stack.push(i + openLength)
       i += openLength - 1
     } else if (input.substring(i, i + closeLength) === closeDelimiter) {
+      // a close with nothing open to pair with is text, not the end of a match: it used to pop nothing and report everything from the start of the input as a match
+      if (stack.length === 0) {
+        i += closeLength - 1
+        continue
+      }
       const start = stack.pop()
       if (stack.length === 0) result.push(input.substring(start, i))
       i += closeLength - 1
@@ -644,7 +639,9 @@ const compiler = createCompiler({
   evaluateConditional,
   loadTemplate: (template, options) => { // (for the templates others include, whose repeated attributes need renaming as the including template's had: see prepareTemplate)
     const markup = loadTemplate(template, options)
-    return markup === null ? null : renameRepeatedAttributes(markup)
+    if (markup === null) return null
+    if (activeDeps) activeDeps.add(template)
+    return renameRepeatedAttributes(markup)
   },
   parseVars,
   getAttribs,
@@ -682,7 +679,15 @@ function renameRepeatedAttributes (markup) {
 function prepareTemplate (cacheKey, markup, keyIsMarkup, emittedOut, registered = false) {
   const keep = keyIsMarkup || registered || params.cacheTemplates
   const prepared = renameRepeatedAttributes(markup)
-  const nodes = compiler.compileTemplate(prepared)
+  const deps = new Set()
+  const outerDeps = activeDeps
+  activeDeps = deps
+  let nodes
+  try {
+    nodes = compiler.compileTemplate(prepared)
+  } finally {
+    activeDeps = outerDeps
+  }
   // emitting javascript is faster than walking the tree, and needs to build a function from a string to do it, which a page under a strict content security policy may not do. browser builds therefore walk the tree, and so does any template holding a construct the emitter does not write code for
   let render = null
   if (canEmit(nodes)) {
@@ -696,7 +701,7 @@ function prepareTemplate (cacheKey, markup, keyIsMarkup, emittedOut, registered 
       render = null
     }
   }
-  const entry = { markup: prepared, nodes, render, keyIsMarkup, registered }
+  const entry = { markup: prepared, nodes, render, keyIsMarkup, registered, deps }
   if (keep) {
     if (compiledCache.size > maxCompiledCache) compiledCache = new Map()
     compiledCache.set(cacheKey, entry)
@@ -710,12 +715,21 @@ function isRegistered (name) {
   return typeof templates[name] === 'string' || typeof templates[name.slice(-5) === '.html' ? name : name + '.html'] === 'string'
 }
 
+// whether a compiled entry pulled in a template read from the filesystem, which may have changed since without teddy hearing about it. a registered template can't change without setTemplate, which throws the entry away itself
+function dependsOnFiles (entry) {
+  if (!entry.deps) return false
+  for (const name of entry.deps) if (!isRegistered(name)) return true
+  return false
+}
+
 // mutator method to cache template
 function setTemplate (file, template) {
   templates[file] = template
-  // whatever was compiled under this name was compiled from the old markup
-  compiledCache.delete(file)
-  compiledCache.delete(file.slice(-5) === '.html' ? file.substring(0, file.length - 5) : file + '.html')
+  // whatever was compiled under this name was compiled from the old markup, and so was every template that included it, since an include is compiled into the template that includes it
+  const names = [file, file.slice(-5) === '.html' ? file.substring(0, file.length - 5) : file + '.html']
+  for (const [key, entry] of compiledCache) {
+    if (names.includes(key) || (entry.deps && names.some(name => entry.deps.has(name)))) compiledCache.delete(key)
+  }
 }
 
 // mutator method to clear template cache entirely
@@ -792,25 +806,42 @@ function renderTemplate (template, model) {
   }
 
   // ensure model is an object
-  if (typeof model !== 'object') {
+  if (typeof model !== 'object' || model === null) {
     if (params.verbosity > 1) console.warn('teddy.render was passed an invalid model.')
     model = {} // allow the template to render if an invalid model is supplied, but it will have an empty model
   }
 
-  // declare vars
-  let renderedTemplate
-
-  // express.js support
-  if (model.settings && model.settings.views && path) params.templateRoot = path.resolve(model.settings.views)
-
-  // caching is taken from the render options the way other templating engines (e.g. ejs and pug) take theirs, so that whoever is calling teddy decides
+  // what the model says about the template root and caching applies to this render alone, and the settings are put back afterwards: a render that happens to come through express must not change how the next one, which may not, finds and caches its templates
   //
-  // an explicit `cache` option wins; otherwise express' own `view cache` setting is used, which express turns on in production and off in development, so an express app gets the right behavior without asking for it
-  if (typeof model.cache === 'boolean') params.cacheTemplates = model.cache
-  else if (model.settings && typeof model.settings['view cache'] === 'boolean') params.cacheTemplates = model.settings['view cache']
+  // a model that says nothing about either, which is nearly every render outside express, goes straight to rendering: saving and restoring the settings costs a render of a small template a fifth of its time
+  if (!model.settings && typeof model.cache !== 'boolean') return renderPrepared(template, model)
+  return renderWithModelSettings(template, model)
+}
 
-  // remove templateRoot from template name if necessary
-  if (template.slice(params.templateRoot.length) === params.templateRoot) template = template.replace(params.templateRoot, '')
+function renderWithModelSettings (template, model) {
+  const templateRoot = params.templateRoot
+  const cacheTemplates = params.cacheTemplates
+  try {
+    // express.js support. express allows views to be a list of directories, and includes are looked for in the first of them
+    const views = model.settings ? (Array.isArray(model.settings.views) ? model.settings.views[0] : model.settings.views) : null
+    if (typeof views === 'string' && views && path) params.templateRoot = path.resolve(views)
+
+    // caching is taken from the render options the way other templating engines (e.g. ejs and pug) take theirs, so that whoever is calling teddy decides
+    //
+    // an explicit `cache` option wins; otherwise express' own `view cache` setting is used, which express turns on in production and off in development, so an express app gets the right behavior without asking for it
+    if (typeof model.cache === 'boolean') params.cacheTemplates = model.cache
+    else if (model.settings && typeof model.settings['view cache'] === 'boolean') params.cacheTemplates = model.settings['view cache']
+
+    return renderPrepared(template, model)
+  } finally {
+    params.templateRoot = templateRoot
+    params.cacheTemplates = cacheTemplates
+  }
+}
+
+// renders a template once the settings for this render are in place
+function renderPrepared (template, model) {
+  let renderedTemplate
 
   // everything about a template that does not depend on the model is done once and kept together against the argument the caller passed, whether that was a name or the markup itself
   //
@@ -818,6 +849,8 @@ function renderTemplate (template, model) {
   let prepared = compiledCache.get(template)
   // a name may point at different markup than it did last time, so an entry keyed by one is only trusted on the same terms as the template source itself. an entry keyed by markup cannot go stale, because the key is the content, and neither can one keyed by the name of a registered template, because registering new markup under that name throws the entry away
   if (prepared && !prepared.keyIsMarkup && !prepared.registered && !prepared.precompiled && !params.cacheTemplates) prepared = undefined
+  // and any entry that pulled in a file through an <include> is only as fresh as that file, so it is trusted on the same terms too
+  if (prepared && !prepared.precompiled && !params.cacheTemplates && dependsOnFiles(prepared)) prepared = undefined
   if (!prepared) {
     let source = loadTemplate(template)
     // a name that resolves to nothing falls back to being rendered as though it were markup
@@ -829,7 +862,10 @@ function renderTemplate (template, model) {
   // render from what the compiler worked out about this template: emitted javascript where that was possible, and a walk of the node tree otherwise. neither reparses the markup
   const state = { values: [] }
   const outerHeldOut = heldOut
+  const outerDeps = activeDeps
   heldOut = []
+  // a dynamic <include> pulls its template in during the render, so what it pulls in is recorded against this entry too
+  activeDeps = prepared.deps || null
   try {
     renderedTemplate = prepared.render ? prepared.render(model, state) : compiler.renderNodes(prepared.nodes, model, state)
 
@@ -840,6 +876,7 @@ function renderTemplate (template, model) {
     }
   } finally {
     heldOut = outerHeldOut
+    activeDeps = outerDeps
   }
 
   return renderedTemplate
@@ -864,6 +901,7 @@ const PRECOMPILED_WRAPPERS = {
 function precompile (template, options = {}) {
   // the emitter is not in a browser build, so there would be nothing here to write out. saying so plainly beats reporting it as a template the emitter does not cover
   if (browser) throw new Error('teddy: precompiling needs the code emitter, which browser builds do not carry. run teddy.precompile in node, at build time, and load what it writes with teddy.registerPrecompiled')
+  if (typeof template !== 'string') throw new Error('teddy: precompile needs a template, given by name or as markup, and what it was given is not a string')
   const format = options.format ?? 'esm'
   const wrap = PRECOMPILED_WRAPPERS[format]
   if (!wrap) throw new Error(`teddy: "${format}" is not a way teddy can write a precompiled template. it writes ${Object.keys(PRECOMPILED_WRAPPERS).join(', ')}`)
@@ -897,7 +935,9 @@ function registerPrecompiled (artifact) {
     nodes: null,
     render: (model, state) => artifact.render(model, runtime, state),
     keyIsMarkup: false,
-    precompiled: true
+    precompiled: true,
+    // its includes were compiled into it ahead of time and there is no source behind it to compile again, so nothing it pulls in is recorded against it
+    deps: null
   })
   return artifact.name
 }

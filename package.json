@@ -1,6 +1,7 @@
 {
   "name": "teddy",
   "description": "🧸 Teddy is the most readable and easy to learn templating language there is!",
+  "version": "2.3.5",
   "author": "Roosevelt Framework Team <rooseveltframework@gmail.com>",
   "contributors": [
     {
@@ -8,15 +9,29 @@
       "url": "https://github.com/rooseveltframework/teddy/graphs/contributors"
     }
   ],
-  "version": "2.3.4",
-  "files": [
-    "dist",
-    "docs/statics/pages",
-    "*.md",
-    "!benchmarker",
-    "benchmarker/BENCHMARKS.md"
+  "license": "CC-BY-4.0",
+  "homepage": "https://rooseveltframework.org/docs/teddy/latest",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rooseveltframework/teddy.git"
+  },
+  "funding": "https://www.paypal.com/donate/?hosted_button_id=2L2X8GRXZCGJ6",
+  "keywords": [
+    "teddy.js",
+    "node.js",
+    "teddy",
+    "template",
+    "view",
+    "templating",
+    "template engine",
+    "templating language",
+    "view engine",
+    "html",
+    "express",
+    "roosevelt"
   ],
   "type": "module",
+  "main": "dist/teddy.js",
   "exports": {
     ".": {
       "import": "./dist/teddy.mjs",
@@ -30,16 +45,19 @@
       "import": "./dist/teddy.min.mjs"
     }
   },
-  "homepage": "https://rooseveltframework.org/docs/teddy/latest",
-  "license": "CC-BY-4.0",
-  "main": "dist/teddy.js",
-  "readmeFilename": "README.md",
+  "files": [
+    "dist",
+    "docs/statics/pages",
+    "*.md",
+    "!benchmarker",
+    "benchmarker/BENCHMARKS.md"
+  ],
   "engines": {
     "node": ">=22.20.0"
   },
   "devDependencies": {
     "@jsdevtools/coverage-istanbul-loader": "3.0.5",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "c8": "12.0.0",
     "cheerio": "1.2.0",
     "cross-env": "10.1.0",
@@ -48,7 +66,7 @@
     "standard": "17.1.2",
     "terser-webpack-plugin": "5.6.1",
     "webpack": "5.113.0",
-    "webpack-cli": "7.3.1"
+    "webpack-cli": "7.3.3"
   },
   "standard": {
     "ignore": [
@@ -68,13 +86,9 @@
     ]
   },
   "scripts": {
-    "benchmark": "node benchmarker/run.js",
-    "benchmark:compare": "node benchmarker/compare.js",
     "prebuild": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\"",
     "build": "webpack",
-    "coverage": "npm run coverage-server && npm run coverage-client && npm run coverage-report",
-    "coverage-server": "npm run build && cross-env NODE_ENV=cover c8 --reporter=json --report-dir=coverage/raw/server node --test --test-timeout=60000 test/loaders/node.js test/docs.js",
-    "coverage-client": "npm run build -- --env coverage && nyc --silent playwright test && nyc report --reporter=json --report-dir=coverage/raw/client && npm run build",
+    "prepack": "npm run build",
     "lint": "standard && standard --plugin html",
     "lint-fix": "standard --fix && standard --plugin html --fix",
     "test": "npm run test-server && npm run test-precompiled && npm run test-client",
@@ -82,21 +96,11 @@
     "test-client": "npm run build && playwright test",
     "test-server": "npm run build && cross-env NODE_ENV=test node --test --test-timeout=60000 test/loaders/node.js test/docs.js",
     "test-precompiled": "node test/comparePrecompiled.js",
-    "prepack": "npm run build",
-    "coverage-report": "node test/mergeCoverage.js"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git://github.com/rooseveltframework/teddy.git"
-  },
-  "keywords": [
-    "teddy.js",
-    "node.js",
-    "teddy",
-    "template",
-    "view"
-  ],
-  "_from": "teddy@*",
-  "gitHead": "1dbbc4c73d7c8878cbe7fc0ba527c91018b4cea7",
-  "funding": "https://www.paypal.com/donate/?hosted_button_id=2L2X8GRXZCGJ6"
+    "coverage": "npm run coverage-server && npm run coverage-client && npm run coverage-report",
+    "coverage-server": "npm run build && cross-env NODE_ENV=cover c8 --reporter=json --report-dir=coverage/raw/server node --test --test-timeout=60000 test/loaders/node.js test/docs.js",
+    "coverage-client": "npm run build -- --env coverage && nyc --silent playwright test && nyc report --reporter=json --report-dir=coverage/raw/client && npm run build",
+    "coverage-report": "node test/mergeCoverage.js",
+    "benchmark": "node benchmarker/run.js",
+    "benchmark:compare": "node benchmarker/compare.js"
+  }
 }
