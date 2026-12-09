@@ -149,30 +149,43 @@ function nodeRef (node, state) {
 // the model read from is not always the model the template was called with: an <include> that takes arguments binds them into a model of its own
 //
 // the javascript variable is named by the emitter rather than by the template, because a name teddy is happy with is not always one javascript will take: a loop may be given a val of "5", or "my-item", or "class". names are matched without regard to case
-function access (path, state) {
+//
+// a plain property read also finds what every object inherits from javascript itself, such as constructor or toString, which the model never put there and the tree walker's lookup never finds. a path naming one of Object.prototype's is handed to that lookup outright, and a read that comes back with a function is handed to it as well, since a function is far more often a method the object inherited than a value the model holds, and the lookup answers for both
+//
+// expr is the value read, with that settled. a variable has a cheaper way to settle it, since a function never takes its quick path: with functionsLater, expr is the raw read, and checked is the expression that settles it, for the slow path alone to use. asking every read whether it came back a function cost a page of plain variables a twentieth of its time
+function access (path, state, functionsLater = false) {
   const keys = String(path).split('.')
   const local = state.locals.get(keys[0].toLowerCase())
   const root = local || state.base
   const rest = local ? keys.slice(1) : keys
-  if (!rest.length) return { setup: '', expr: root }
+  if (!rest.length) return { setup: '', expr: root, checked: root }
   // the property chain is read into a variable rather than written into the expression twice, which is what asking whether it came back undefined used to cost
   const found = `p${state.uid++}`
+  const lookup = `r.get(${root}, ${JSON.stringify(rest.join('.'))})`
+  if (rest.some(key => INHERITED_NAMES.has(key))) return { setup: `const ${found} = ${lookup}\n`, expr: found, checked: found }
   const chain = root + rest.map(key => `?.[${JSON.stringify(key)}]`).join('')
-  const setup = `let ${found} = ${chain}\nif (${found} === undefined) ${found} = r.get(${root}, ${JSON.stringify(rest.join('.'))})\n`
-  return { setup, expr: found }
+  if (functionsLater) {
+    const setup = `let ${found} = ${chain}\nif (${found} === undefined) ${found} = ${lookup}\n`
+    return { setup, expr: found, checked: `(typeof ${found} === 'function' ? ${lookup} : ${found})` }
+  }
+  const setup = `let ${found} = ${chain}\nif (${found} === undefined || typeof ${found} === 'function') ${found} = ${lookup}\n`
+  return { setup, expr: found, checked: found }
 }
+
+// the names every value inherits from Object.prototype, such as constructor and __proto__, which no model means as data. these are handed to the lookup at compile time because one of them in the middle of a path, as in {x.constructor.name}, reads on to something that is not a function. the methods of arrays, strings and the like are left to the check at run time: a name like link, values or sort is ordinary in a model, and sending every path holding one to the slower lookup would cost every page that used one
+const INHERITED_NAMES = new Set(Object.getOwnPropertyNames(Object.prototype))
 
 function emitVar (node, state, out) {
   // the flags were settled when the template was compiled, so the emitted code carries an index into a table of them rather than working them out again
   const flags = state.flags.push(node.flags) - 1
-  const value = access(node.flags.name, state)
+  const value = access(node.flags.name, state, true)
   let js = value.setup
 
   // a variable carrying no flags at all, holding a plain string with nothing special in it, is most of what a page writes, and that case is answered in one call: no flags to consult, no object to carry the answer, and no second question about whether the answer is finished
   //
   // everything else is one call too. it sits in the false half of a conditional, so the model it is handed is only reached for when that half is taken, which is what lets a loop body avoid building one at all
   const plain = !node.flags.noparse && !node.flags.raw && !node.flags.hide && !node.flags.display
-  const slow = `r.slow(r.flags[${flags}], ${value.expr}, ${node.raw}, ${JSON.stringify(node.source)}, ${state.model}, s, ${!!node.dollar})`
+  const slow = `r.slow(r.flags[${flags}], ${value.checked}, ${node.raw}, ${JSON.stringify(node.source)}, ${state.model}, s, ${!!node.dollar})`
   if (plain) {
     const quick = `q${state.uid++}`
     js += `const ${quick} = r.quick(${value.expr})\n`
