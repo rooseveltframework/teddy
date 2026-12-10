@@ -29,7 +29,7 @@
     "nunjucks": "3.2.4",
     "php": "file:../../node-php-runner",
     "pug": "3.0.4",
-    "squirrelly": "9.1.1",
+    "squirrelly": "10.0.0",
     "teddy": "file:..",
     "tinybench": "6.2.5"
   },
