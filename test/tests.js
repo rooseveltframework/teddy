@@ -59,6 +59,13 @@ export default [
         expected: '<p>The variable \'doesntexist\' is not present</p>'
       },
       {
+        // an html parser reads a title's contents as text rather than markup, so on the server a teddy tag inside one used to be written out as it was, while a browser render ran it
+        message: 'should evaluate <if> and <else> inside a <title> (conditionals/ifInsideTitle.html)',
+        template: 'conditionals/ifInsideTitle',
+        run: async (teddy, template, model, assert, expected) => assert(teddy.render(template, model), expected),
+        expected: '<title>Some content &amp; more — or not</title>'
+      },
+      {
         message: 'should evaluate <if something="Some content"> as true (conditionals/ifValue.html)',
         template: 'conditionals/ifValue',
         run: async (teddy, template, model, assert, expected) => assert(teddy.render(template, model), expected),

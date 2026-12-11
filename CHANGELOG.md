@@ -1,3 +1,7 @@
+## 2.3.6
+
+- Fixed Teddy tags inside a `<title>`, such as `<title>{appTitle}<if pageTitle> — {pageTitle}</if></title>`, being written out as text on the server rather than run.
+
 ## 2.3.5
 
 - Added support for looping over a `Map`, whose keys are converted to strings.
