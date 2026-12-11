@@ -240,6 +240,7 @@ export function createCompiler (deps) {
     reportStrayClosingTags(source)
     const dom = cheerioLoad(source || '', cheerioOptions)
 
+    parseTitleContents(dom)
     applySelectionAttributes(dom, slots)
 
     // every construct is found in one pass and narrowed to the outermost of them, so none of the elements about to be replaced contains another. that is what lets each body be captured intact: going type by type would mean replacing a loop that sits inside an element whose body has not been read yet
@@ -462,6 +463,17 @@ export function createCompiler (deps) {
       parent = parent.parent || parent.parentNode
     }
     return false
+  }
+
+  // an html parser reads what is inside a <title> as text rather than markup, so cheerio hands a title back holding a single text node and a teddy tag written in it is never found
+  //
+  // a <textarea> is left alone: its text is what the user sees and edits, and a tag written there is meant as text, on the server and in a browser alike
+  function parseTitleContents (dom) {
+    if (browser) return
+    for (const el of Array.from(dom('title')).filter(el => !hasUnparsedAncestor(el))) {
+      const text = dom(el).text()
+      if (text.includes('<')) dom(el).empty().append(cheerioLoad(text, cheerioOptions).root().contents())
+    }
   }
 
   // what a component's markup looks like in the light dom, where a <style> would leak to the rest of the page, a <slot> has no shadow root to project anything into, and a <script> has already run once as part of the page
