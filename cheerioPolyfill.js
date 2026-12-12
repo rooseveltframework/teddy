@@ -121,6 +121,14 @@ function parseTeddyDOMFromString (html) {
       childrenOf(dom[dom.length - 1]).appendChild(textNode)
     }
 
+    // a browser reads what is inside a <title> as text, and teddy parses only its own tags there, so any other < in a title is text: a bare one, as in `a<b and c`, would otherwise open an element that swallows the rest of the title. it is kept as the start of the next run of text, and the search goes on from just past it
+    const tagMatched = match[1] && match[1].toLowerCase()
+    if (openTags.includes('title') && !(tagMatched && (teddyTags.has(tagMatched) || (tagMatched === 'title' && match[0].startsWith('</'))))) {
+      lastIndex = match.index
+      tagAndCommentRegex.lastIndex = match.index + 1
+      continue
+    }
+
     if (match[0].startsWith('<!--')) {
       // handle comments
       const commentNode = document.createComment(match[3])
@@ -242,8 +250,11 @@ const serializedEntity = /&amp;(#\d+;|#x[0-9A-Fa-f]+;|[A-Za-z][A-Za-z0-9]*;)/g
 //
 // each entity loses exactly the one & the serializer added, so an entity that was itself escaped in the markup, such as &amp;nbsp; for a value that reads &nbsp;, stays escaped. text and comments outside an element are read back as they were written, so they have nothing to undo
 function undoParserArtifacts (html) {
-  return html.replace(serializedEntity, '&$1').replace(deferredAttributes, '$1')
+  return html.replace(serializedAngle, angle => angle === '&lt;' ? '<' : '>').replace(serializedEntity, '&$1').replace(deferredAttributes, '$1')
 }
+
+// a bare < or > as it comes out of a browser's serializer, which encodes one wherever it sits in text, as in a title such as `a<b and c`, while node writes it out as it was written. one the markup wrote as an entity was encoded once more on the way out, as &amp;lt;, so it is not this and keeps its entity. this runs before serializedEntity, which would otherwise turn such an &amp;lt; into a &lt; that this then took for a bare <
+const serializedAngle = /&lt;|&gt;/g
 
 // every element under a root that matches a selector, including the ones inside a template
 //
