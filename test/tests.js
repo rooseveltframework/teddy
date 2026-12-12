@@ -66,6 +66,20 @@ export default [
         expected: '<title>Some content &amp; more — or not</title>'
       },
       {
+        // a bare < is valid text in a title, so a title holding no teddy tag is not parsed again
+        message: 'should leave a bare < inside a <title> as text when the title holds no teddy tag (conditionals/bareLessThanInsideTitle.html)',
+        template: 'conditionals/bareLessThanInsideTitle',
+        run: async (teddy, template, model, assert, expected) => assert(teddy.render(template, model), expected),
+        expected: '<title>a<b and c</title>'
+      },
+      {
+        // a bare < beside a teddy tag is held out while the title is parsed again, so it stays text rather than opening an element that swallows the rest, and is written out as it was
+        message: 'should keep a bare < inside a <title> as text beside a teddy tag (conditionals/ifInsideTitleWithBareLessThan.html)',
+        template: 'conditionals/ifInsideTitleWithBareLessThan',
+        run: async (teddy, template, model, assert, expected) => assert(teddy.render(template, model), expected),
+        expected: '<title>a<b yes</title>'
+      },
+      {
         message: 'should evaluate <if something="Some content"> as true (conditionals/ifValue.html)',
         template: 'conditionals/ifValue',
         run: async (teddy, template, model, assert, expected) => assert(teddy.render(template, model), expected),

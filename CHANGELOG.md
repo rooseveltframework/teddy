@@ -1,6 +1,8 @@
 ## 2.3.6
 
 - Fixed Teddy tags inside a `<title>`, such as `<title>{appTitle}<if pageTitle> — {pageTitle}</if></title>`, being written out as text on the server rather than run.
+- Fixed a bare `<` inside a `<title>`, such as `<title>a<b and c</title>`, being read as the start of an element that swallowed the rest of the title.
+- Fixed a browser render writing a bare `<` or `>` in text out as `&lt;` or `&gt;`, where a server render writes it as it was written.
 
 ## 2.3.5
 

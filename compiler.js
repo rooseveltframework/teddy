@@ -53,6 +53,14 @@ const SELECTION_ATTRS = [['selected-value', 'option[value]', 'selected'], ['chec
 const STRUCTURAL = new Set(['if', 'unless', 'elseif', 'elseunless', 'else', 'loop', 'include', 'arg', 'noteddy', 'noparse', 'pre'])
 const ARM_TAGS = new Set(['elseif', 'elseunless', 'else'])
 
+// an opening or closing teddy tag written in a <title>, whose contents an html parser reads as text. <pre> is left out: inside a title it is text like any other element
+const TITLE_TAG_NAMES = [...STRUCTURAL, 'inline'].filter(name => name !== 'pre').join('|')
+const TITLE_TEDDY_TAG = new RegExp(`<\\/?(?:${TITLE_TAG_NAMES})(?=[\\s/>])`, 'i')
+const TITLE_NON_TEDDY_LT = new RegExp(`<(?!\\/?(?:${TITLE_TAG_NAMES})(?=[\\s/>]))`, 'gi')
+// stands in for a < in a title that is not a teddy tag while the title is parsed again, and is turned back into a < afterwards, so the title is written out as it was written in. it is a private use character, which no template has a reason to hold
+const TITLE_LT_PLACEHOLDER = ''
+const TITLE_LT_PLACEHOLDERS = new RegExp(TITLE_LT_PLACEHOLDER, 'g')
+
 // teddy tags that can be left over once every construct has been claimed, because they only mean anything next to something else
 const ORPHANABLE = ['arg', 'else', 'elseif', 'elseunless']
 const OPENERS = new Set(['if', 'unless'])
@@ -468,12 +476,24 @@ export function createCompiler (deps) {
   // an html parser reads what is inside a <title> as text rather than markup, so cheerio hands a title back holding a single text node and a teddy tag written in it is never found
   //
   // a <textarea> is left alone: its text is what the user sees and edits, and a tag written there is meant as text, on the server and in a browser alike
+  //
+  // a title may hold a bare < as text, as in `a<b and c`, so only a title holding a teddy tag is parsed again, and every other < in it is held out while it is, so that it stays text rather than opening an element that swallows the rest of the title. the browser's parser keeps such a < as text in the same way
   function parseTitleContents (dom) {
     if (browser) return
     for (const el of Array.from(dom('title')).filter(el => !hasUnparsedAncestor(el))) {
       const text = dom(el).text()
-      if (text.includes('<')) dom(el).empty().append(cheerioLoad(text, cheerioOptions).root().contents())
+      if (!TITLE_TEDDY_TAG.test(text)) continue
+      const contents = cheerioLoad(text.replace(TITLE_NON_TEDDY_LT, TITLE_LT_PLACEHOLDER), cheerioOptions).root().contents()
+      for (const node of contents) restoreTitleLessThans(node)
+      dom(el).empty().append(contents)
     }
+  }
+
+  // puts back each < parseTitleContents held out, wherever it ended up: in text, or in the value of an attribute on a teddy tag
+  function restoreTitleLessThans (node) {
+    if (typeof node.data === 'string') node.data = node.data.replace(TITLE_LT_PLACEHOLDERS, '<')
+    if (node.attribs) for (const name in node.attribs) node.attribs[name] = node.attribs[name].replace(TITLE_LT_PLACEHOLDERS, '<')
+    if (node.children) for (const child of node.children) restoreTitleLessThans(child)
   }
 
   // what a component's markup looks like in the light dom, where a <style> would leak to the rest of the page, a <slot> has no shadow root to project anything into, and a <script> has already run once as part of the page
