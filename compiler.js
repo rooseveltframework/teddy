@@ -74,11 +74,22 @@ const CONSTRUCTS = 'if, unless, loop, include, inline, noteddy:not([id]), nopars
 
 // a sequence of one line ifs on one element needs the element's opening tag worked out for whichever combination of outcomes a render arrives at. there are two to the power of however many conditions there are, so each is built as a render first calls for it and then kept, rather than all of them up front
 
-// teddy's rule for what counts as a variable name
-const VALID_VARIABLE = /^(\d+|[a-zA-Z_$][a-zA-Z0-9_$|{}.-]*(\.[a-zA-Z_$][a-zA-Z0-9_$|{}.-]*)*)$/
+// teddy's rule for what counts as a variable name: digits alone, or a letter, _ or $ followed by any run of the characters a name, its dots, its flags and the braces of a variable inside it may hold
+//
+// it used to spell the dotted segments out as a group of their own, (\.[a-zA-Z_$][...]*)*, repeated after the run. the run already takes a dot and every character a segment can hold, so the group matched nothing more, but it gave the engine two ways to take each dot, and a name it then turned down, such as a.a.a.a.a.a!, was tried every way they could be combined: twice as long for each dot. a value from the model reaches this, so 60 characters of one held a render, and the whole process with it, for seconds and more. this matches exactly the same names in time proportional to the name
+export const VALID_VARIABLE = /^(?:\d+|[a-zA-Z_$][a-zA-Z0-9_$|{}.-]*)$/
 
 // the flags written at the end of a variable, such as the |s in {a{b}|s}
-const FLAG_SUFFIX = /(?:\|[pshd])*$/
+//
+// read backwards from the end a pair at a time rather than with a regular expression: /(?:\|[pshd])*$/ is tried from every position in the name in turn, and a name holding a long run of |p before something that is not a flag, which a value from the model can be, took time proportional to the square of its length
+function flagSuffix (name) {
+  let start = name.length
+  while (start >= 2 && name[start - 2] === '|' && 'pshd'.includes(name[start - 1])) start -= 2
+  return name.slice(start)
+}
+
+// how deep a variable's name may be built from variables inside it, as {a{b{c}}} is three deep. a template never needs more than a few, and each level is compiled and rendered by a call of its own, so a value from the model nesting thousands of them took time proportional to the square of its length and then ran the stack out. a name nested deeper than this is written as text, as any brace pair that is not a variable is
+const MAX_NAME_NESTING = 16
 
 // what a value has to contain before anything further needs doing with it. deliberately specific: a value carrying ordinary markup such as <strong> is finished as it stands, and treating it otherwise would cost every template that injects safe html
 const LOOKS_LIKE_TEDDY = /\{|<\/?(?:if|unless|elseif|elseunless|else|loop|include|arg|inline|noteddy|noparse)\b|\s(?:true|false|selected-value|checked-value)=|\sif-/i
@@ -98,10 +109,13 @@ const UNPARSED_CONTENT = new Set(['script', 'style', 'textarea', 'noteddy', 'nop
 // the tags in some markup, as matches of [whole, closing slash, name, rest of the tag], skipping over anything inside an element whose contents are not markup
 //
 // counting the tags inside those as though they were real is what made a script holding a string like "<include src=x>" look like markup that opens a tag it never closes
+//
+// a tag can only close at a >, so nothing after the last one can be a tag. stopping there matters: the pattern below tries every < in turn, and each one with no > after it was read to the end of the source before it failed, which took markup holding many of them, as a raw value from the model can, time proportional to the square of its length
 function * tagsOutsideUnparsedContent (source) {
+  const lastClose = source.lastIndexOf('>')
   const tag = /<(\/?)([a-zA-Z][a-zA-Z0-9-]*)([^>]*)>/g
   let match
-  while ((match = tag.exec(source))) {
+  while (tag.lastIndex < lastClose && (match = tag.exec(source))) {
     yield match
     const name = match[2].toLowerCase()
     if (match[1] || !UNPARSED_CONTENT.has(name) || match[3].trimEnd().endsWith('/')) continue
@@ -124,7 +138,11 @@ const MAX_EMITTED_VARIANTS = 4
 const QUICK_VALUE_STOP = /[&<>"'{]/
 
 // values that came in through the model and have been compiled, kept against the value itself so a page rendering the same snippet over and over compiles it once
+//
+// what is kept is bounded by how much text it holds as well as by how many values. counting values alone let a model built from requests fill the cache with ten thousand values of whatever size it liked, which is enough to run the process out of memory. a value longer than MAX_KEPT_VALUE_LENGTH is never kept at all: a snippet worth keeping recurs, and recurs short, and compiling a value costs time in proportion to its length, so compiling a long one again costs nothing a render was not already paying to write it
 const MAX_VALUE_TEMPLATES = 10000
+const MAX_KEPT_VALUE_LENGTH = 65536
+const MAX_VALUE_TEMPLATE_CHARACTERS = 8000000
 
 // the bodies a dynamic <include> keeps, one per template its src has resolved to. only templates that exist are kept, so the names a model can make up do not grow this, but a template root holding a great many templates still must not
 const MAX_DYNAMIC_BODIES = 1000
@@ -920,7 +938,8 @@ export function createCompiler (deps) {
     return nodes
   }
 
-  function pushText (nodes, text) {
+  // nesting is how deep inside variable names this text sits: see MAX_NAME_NESTING
+  function pushText (nodes, text, nesting = 0) {
     if (!text) return
     let cursor = 0
     let literalFrom = 0
@@ -950,15 +969,19 @@ export function createCompiler (deps) {
 
       // a variable name may hold a variable of its own: {a{b}} resolves b, joins the result onto a, and looks up whatever that spells. the name is a little template, so it is compiled as one and rendered when there is a model to render it against
       const computed = inner.includes('{')
+      if (computed && nesting >= MAX_NAME_NESTING) {
+        cursor = close + 1
+        continue
+      }
 
       // teddy substitutes a variable in both its {name} and its template literal ${name} form, so a dollar immediately before the brace is part of this variable's span and is consumed with it
       const spanStart = open > literalFrom && text[open - 1] === '$' ? open - 1 : open
       if (spanStart > literalFrom) pushTextNode(nodes, text.slice(literalFrom, spanStart))
       if (computed) {
         // its flags are the ones written after the name in the template, settled here. they are never read off the name once it is rendered: the part of it a value supplied could end in |s, and a value doesn't get to decide that something is written unescaped
-        const suffix = inner.match(FLAG_SUFFIX)[0]
+        const suffix = flagSuffix(inner)
         const nameNodes = []
-        pushText(nameNodes, inner.slice(0, inner.length - suffix.length))
+        pushText(nameNodes, inner.slice(0, inner.length - suffix.length), nesting + 1)
         const node = makeNode('computedVar')
         node.nameNodes = nameNodes
         node.flags = { ...variableFlags(`_${suffix}`), suffix }
@@ -989,6 +1012,7 @@ export function createCompiler (deps) {
   // #region rendering
 
   const valueTemplates = new Map()
+  let valueTemplateCharacters = 0 // how much text the values in valueTemplates hold between them
 
   // a value that arrived through the model may be a little template in its own right: it can hold {variables}, and a raw one can hold teddy tags. rather than handing the page back to the interpreter, the value is compiled and kept against itself, so a snippet that recurs is compiled once and rendered from then on
   //
@@ -1000,9 +1024,13 @@ export function createCompiler (deps) {
     if (HAS_TEDDY_TAGS.test(text) && !isSelfContained(text)) nodes = null
     else nodes = compileTemplate(text)
     // a value that pulled a template in through an include has that template compiled into it, and is not kept, so a change to the template is seen
-    if (loads !== loadsBefore) return nodes
-    if (valueTemplates.size > MAX_VALUE_TEMPLATES) valueTemplates.clear()
+    if (loads !== loadsBefore || text.length > MAX_KEPT_VALUE_LENGTH) return nodes
+    if (valueTemplates.size >= MAX_VALUE_TEMPLATES || valueTemplateCharacters + text.length > MAX_VALUE_TEMPLATE_CHARACTERS) {
+      valueTemplates.clear()
+      valueTemplateCharacters = 0
+    }
     valueTemplates.set(text, nodes)
+    valueTemplateCharacters += text.length
     return nodes
   }
 

@@ -20,20 +20,20 @@ Geometric mean of the per scenario ratios to Teddy.
 | Engine | Scenarios | vs Teddy |
 | --- | --: | --- |
 | Teddy | 6 | same |
-| Pug | 6 | 1.28× slower |
-| Eta | 6 | 1.33× slower |
-| Squirrelly | 6 | 1.39× slower |
+| Pug | 6 | 1.25× slower |
+| Eta | 6 | 1.30× slower |
+| Squirrelly | 6 | 1.36× slower |
 | Marko | 6 | 1.65× slower |
-| doT | 6 | 2.73× slower |
-| art-template | 6 | 2.97× slower |
-| Dust.js | 6 | 5.94× slower |
-| Handlebars | 6 | 6.39× slower |
-| Lodash template | 6 | 7.67× slower |
-| Nunjucks | 6 | 9.58× slower |
-| Mustache | 6 | 9.85× slower |
-| EJS | 6 | 18.06× slower |
-| LiquidJS | 6 | 30.70× slower |
-| PHP (node-php-runner) | 6 | 3260.88× slower |
+| doT | 6 | 2.65× slower |
+| art-template | 6 | 2.95× slower |
+| Dust.js | 6 | 5.77× slower |
+| Handlebars | 6 | 6.22× slower |
+| Lodash template | 6 | 7.43× slower |
+| Mustache | 6 | 9.12× slower |
+| Nunjucks | 6 | 9.44× slower |
+| EJS | 6 | 17.56× slower |
+| LiquidJS | 6 | 30.16× slower |
+| PHP (node-php-runner) | 6 | 3144.05× slower |
 
 ### In Node, cold
 
@@ -41,21 +41,21 @@ Geometric mean of the per scenario ratios to Teddy.
 
 | Engine | Scenarios | vs Teddy |
 | --- | --: | --- |
-| doT | 6 | 13.70× faster |
-| Eta | 6 | 11.92× faster |
-| Squirrelly | 6 | 9.23× faster |
-| art-template | 6 | 3.83× faster |
-| Mustache | 6 | 3.66× faster |
-| EJS | 6 | 3.63× faster |
-| Lodash template | 6 | 3.38× faster |
-| LiquidJS | 6 | 1.48× faster |
-| Handlebars | 6 | 1.47× faster |
-| Nunjucks | 6 | 1.42× faster |
-| Dust.js | 6 | 1.33× faster |
+| doT | 6 | 14.30× faster |
+| Eta | 6 | 12.38× faster |
+| Squirrelly | 6 | 9.63× faster |
+| art-template | 6 | 3.95× faster |
+| Mustache | 6 | 3.79× faster |
+| EJS | 6 | 3.77× faster |
+| Lodash template | 6 | 3.52× faster |
+| LiquidJS | 6 | 1.55× faster |
+| Handlebars | 6 | 1.53× faster |
+| Nunjucks | 6 | 1.49× faster |
+| Dust.js | 6 | 1.39× faster |
 | Teddy | 6 | same |
-| Marko | 6 | 1.87× slower |
-| Pug | 6 | 2.84× slower |
-| PHP (node-php-runner) | 6 | 17.85× slower |
+| Marko | 6 | 1.79× slower |
+| Pug | 6 | 2.74× slower |
+| PHP (node-php-runner) | 6 | 17.19× slower |
 
 ### In a browser, cached
 
@@ -64,20 +64,20 @@ Ratios to **Teddy (emitted js)**. Teddy is listed twice because it is the only e
 | Engine | Scenarios | vs Teddy |
 | --- | --: | --- |
 | Teddy (emitted js) | 6 | same |
-| Pug | 6 | 1.19× slower |
-| Eta | 6 | 1.28× slower |
-| Squirrelly | 6 | 1.37× slower |
-| Marko | 6 | 1.63× slower |
-| doT | 6 | 1.90× slower |
-| art-template | 6 | 2.38× slower |
-| Dust.js | 6 | 4.04× slower |
-| Handlebars | 6 | 5.26× slower |
-| Mustache | 6 | 6.06× slower |
-| Lodash template | 6 | 6.15× slower |
-| Teddy (tree walk) | 6 | 6.51× slower |
-| Nunjucks | 6 | 6.88× slower |
-| EJS | 6 | 12.98× slower |
-| LiquidJS | 6 | 59.45× slower |
+| Pug | 6 | 1.23× slower |
+| Eta | 6 | 1.30× slower |
+| Squirrelly | 6 | 1.41× slower |
+| Marko | 6 | 1.66× slower |
+| doT | 6 | 1.93× slower |
+| art-template | 6 | 2.46× slower |
+| Dust.js | 6 | 4.23× slower |
+| Handlebars | 6 | 5.41× slower |
+| Mustache | 6 | 6.24× slower |
+| Lodash template | 6 | 6.31× slower |
+| Teddy (tree walk) | 6 | 6.70× slower |
+| Nunjucks | 6 | 7.13× slower |
+| EJS | 6 | 13.36× slower |
+| LiquidJS | 6 | 60.69× slower |
 | PHP (node-php-runner) | 0 | cannot run client-side |
 
 ### In a browser, cold
@@ -86,18 +86,18 @@ Geometric mean of the per scenario ratios to Teddy.
 
 | Engine | Scenarios | vs Teddy |
 | --- | --: | --- |
-| doT | 6 | 15.29× faster |
-| Eta | 6 | 9.93× faster |
-| Squirrelly | 6 | 7.02× faster |
-| Lodash template | 6 | 5.46× faster |
-| art-template | 6 | 3.80× faster |
-| EJS | 6 | 3.67× faster |
-| Mustache | 6 | 2.88× faster |
-| Nunjucks | 6 | 1.67× faster |
-| Dust.js | 6 | 1.27× faster |
-| Handlebars | 6 | 1.25× faster |
+| doT | 6 | 15.51× faster |
+| Eta | 6 | 10.17× faster |
+| Squirrelly | 6 | 7.10× faster |
+| Lodash template | 6 | 5.55× faster |
+| art-template | 6 | 3.81× faster |
+| EJS | 6 | 3.65× faster |
+| Mustache | 6 | 2.96× faster |
+| Nunjucks | 6 | 1.71× faster |
+| Dust.js | 6 | 1.28× faster |
+| Handlebars | 6 | 1.26× faster |
 | Teddy | 6 | same |
-| LiquidJS | 6 | 1.25× slower |
+| LiquidJS | 6 | 1.24× slower |
 | Pug | 0 | compiles ahead of time |
 | Marko | 0 | compiles ahead of time |
 | PHP (node-php-runner) | 0 | cannot run client-side |
@@ -110,21 +110,21 @@ Geometric mean of the per scenario ratios to Teddy.
 
 | Engine | Version | Renders/sec | Mean ms | ± % | vs Teddy | Output bytes |
 | --- | --- | --: | --: | --: | --- | --: |
-| art-template | 4.13.4 | 1,490,154 | 6.9e-4 | 0.6 | 1.61× faster | 1,259 |
-| Teddy | 2.3.5 | 923,107 | 1.1e-3 | 0.1 | same | 1,258 |
-| Eta | 4.6.1 | 790,490 | 1.3e-3 | 0.1 | 1.17× slower | 1,258 |
-| Marko | 6.5.6 | 773,994 | 1.3e-3 | 0.6 | 1.19× slower | 1,140 |
-| Pug | 3.0.4 | 753,320 | 1.3e-3 | 0.2 | 1.23× slower | 1,158 |
-| Squirrelly | 10.0.0 | 689,051 | 1.5e-3 | 0.1 | 1.34× slower | 1,258 |
-| doT | 1.1.3 | 487,743 | 2.1e-3 | 0.1 | 1.89× slower | 1,275 |
-| Handlebars | 4.7.10 | 418,567 | 2.4e-3 | 0.1 | 2.21× slower | 1,258 |
-| Nunjucks | 3.2.4 | 354,130 | 2.9e-3 | 0.1 | 2.61× slower | 1,258 |
-| Lodash template | 4.18.1 | 288,378 | 3.5e-3 | 0.1 | 3.20× slower | 1,258 |
-| Dust.js | 3.0.1 | 281,181 | 3.6e-3 | 0.2 | 3.28× slower | 1,258 |
-| Mustache | 4.2.0 | 199,649 | 5.1e-3 | 0.1 | 4.62× slower | 1,278 |
-| EJS | 7.0.2 | 148,440 | 6.8e-3 | 0.1 | 6.22× slower | 1,258 |
-| LiquidJS | 10.31.0 | 106,483 | 9.5e-3 | 0.1 | 8.67× slower | 1,258 |
-| PHP (node-php-runner) | 2.0.0 | 124 | 8.12 | 1.5 | 7454.23× slower | 1,258 |
+| art-template | 4.13.4 | 1,491,569 | 6.9e-4 | 0.4 | 1.62× faster | 1,259 |
+| Teddy | 2.3.7 | 918,238 | 1.1e-3 | 0.2 | same | 1,258 |
+| Eta | 4.6.1 | 785,978 | 1.3e-3 | 0.1 | 1.17× slower | 1,258 |
+| Marko | 6.5.6 | 772,418 | 1.3e-3 | 0.5 | 1.19× slower | 1,140 |
+| Pug | 3.0.4 | 738,133 | 1.4e-3 | 0.2 | 1.24× slower | 1,158 |
+| Squirrelly | 10.0.0 | 694,545 | 1.5e-3 | 0.1 | 1.32× slower | 1,258 |
+| doT | 1.1.3 | 483,206 | 2.1e-3 | 0.1 | 1.90× slower | 1,275 |
+| Handlebars | 4.7.10 | 418,647 | 2.4e-3 | 0.2 | 2.19× slower | 1,258 |
+| Nunjucks | 3.2.4 | 354,990 | 2.8e-3 | 0.1 | 2.59× slower | 1,258 |
+| Dust.js | 3.0.1 | 295,240 | 3.4e-3 | 0.1 | 3.11× slower | 1,258 |
+| Lodash template | 4.18.1 | 268,505 | 3.8e-3 | 0.1 | 3.42× slower | 1,258 |
+| Mustache | 4.2.0 | 175,347 | 5.8e-3 | 0.1 | 5.24× slower | 1,278 |
+| EJS | 7.0.2 | 151,364 | 6.7e-3 | 0.2 | 6.07× slower | 1,258 |
+| LiquidJS | 10.31.0 | 111,238 | 9.1e-3 | 0.1 | 8.25× slower | 1,258 |
+| PHP (node-php-runner) | 2.0.1 | 126 | 7.95 | 1.0 | 7282.22× slower | 1,258 |
 
 ### Conditionals
 
@@ -132,21 +132,21 @@ Geometric mean of the per scenario ratios to Teddy.
 
 | Engine | Version | Renders/sec | Mean ms | ± % | vs Teddy | Output bytes |
 | --- | --- | --: | --: | --: | --- | --: |
-| Squirrelly | 10.0.0 | 12,419,681 | 8.5e-5 | 1.7 | 1.37× faster | 478 |
-| art-template | 4.13.4 | 11,788,291 | 8.9e-5 | 1.6 | 1.30× faster | 492 |
-| Pug | 3.0.4 | 11,671,848 | 9.3e-5 | 1.6 | 1.29× faster | 410 |
-| Eta | 4.6.1 | 11,050,599 | 9.9e-5 | 2.5 | 1.22× faster | 478 |
-| Teddy | 2.3.5 | 9,058,541 | 1.2e-4 | 1.2 | same | 516 |
-| doT | 1.1.3 | 5,960,400 | 1.7e-4 | 0.1 | 1.52× slower | 492 |
-| Marko | 6.5.6 | 3,447,240 | 3.0e-4 | 0.2 | 2.63× slower | 392 |
-| Nunjucks | 3.2.4 | 1,403,556 | 7.3e-4 | 0.8 | 6.45× slower | 492 |
-| Dust.js | 3.0.1 | 1,138,055 | 8.9e-4 | 0.2 | 7.96× slower | 516 |
-| Handlebars | 4.7.10 | 582,110 | 1.8e-3 | 0.2 | 15.56× slower | 453 |
-| Lodash template | 4.18.1 | 572,353 | 1.8e-3 | 0.1 | 15.83× slower | 492 |
-| Mustache | 4.2.0 | 448,786 | 2.2e-3 | 0.1 | 20.18× slower | 454 |
-| EJS | 7.0.2 | 446,236 | 2.3e-3 | 0.1 | 20.30× slower | 492 |
-| LiquidJS | 10.31.0 | 203,178 | 5.0e-3 | 0.1 | 44.58× slower | 492 |
-| PHP (node-php-runner) | 2.0.0 | 126 | 7.98 | 1.6 | 71852.91× slower | 478 |
+| Squirrelly | 10.0.0 | 12,550,639 | 8.4e-5 | 1.4 | 1.62× faster | 478 |
+| art-template | 4.13.4 | 12,059,503 | 8.7e-5 | 1.6 | 1.56× faster | 492 |
+| Eta | 4.6.1 | 11,456,261 | 9.4e-5 | 0.3 | 1.48× faster | 478 |
+| Pug | 3.0.4 | 11,073,309 | 9.7e-5 | 1.7 | 1.43× faster | 410 |
+| Teddy | 2.3.7 | 7,740,477 | 1.3e-4 | 1.3 | same | 516 |
+| doT | 1.1.3 | 5,805,675 | 1.7e-4 | 0.1 | 1.33× slower | 492 |
+| Marko | 6.5.6 | 3,228,553 | 3.2e-4 | 0.2 | 2.40× slower | 392 |
+| Nunjucks | 3.2.4 | 1,406,704 | 7.3e-4 | 1.2 | 5.50× slower | 492 |
+| Dust.js | 3.0.1 | 1,134,219 | 9.0e-4 | 0.7 | 6.82× slower | 516 |
+| Mustache | 4.2.0 | 641,171 | 1.6e-3 | 0.1 | 12.07× slower | 454 |
+| Lodash template | 4.18.1 | 635,570 | 1.6e-3 | 0.1 | 12.18× slower | 492 |
+| Handlebars | 4.7.10 | 590,699 | 1.7e-3 | 0.2 | 13.10× slower | 453 |
+| EJS | 7.0.2 | 448,720 | 2.2e-3 | 0.1 | 17.25× slower | 492 |
+| LiquidJS | 10.31.0 | 201,844 | 5.0e-3 | 0.1 | 38.35× slower | 492 |
+| PHP (node-php-runner) | 2.0.1 | 130 | 7.75 | 1.4 | 59689.69× slower | 478 |
 
 ### Loops
 
@@ -154,21 +154,21 @@ Geometric mean of the per scenario ratios to Teddy.
 
 | Engine | Version | Renders/sec | Mean ms | ± % | vs Teddy | Output bytes |
 | --- | --- | --: | --: | --: | --- | --: |
-| Teddy | 2.3.5 | 349,199 | 2.9e-3 | 0.2 | same | 11,795 |
-| art-template | 4.13.4 | 297,461 | 3.4e-3 | 0.2 | 1.17× slower | 11,627 |
-| Eta | 4.6.1 | 272,120 | 3.7e-3 | 0.2 | 1.28× slower | 11,425 |
-| Pug | 3.0.4 | 244,056 | 4.2e-3 | 0.2 | 1.43× slower | 7,782 |
-| Squirrelly | 10.0.0 | 212,923 | 4.8e-3 | 0.2 | 1.64× slower | 11,425 |
-| Marko | 6.5.6 | 186,908 | 5.4e-3 | 0.2 | 1.87× slower | 7,474 |
-| doT | 1.1.3 | 100,085 | 0.010 | 0.1 | 3.49× slower | 11,627 |
-| Handlebars | 4.7.10 | 55,979 | 0.018 | 0.2 | 6.24× slower | 10,121 |
-| Dust.js | 3.0.1 | 50,369 | 0.020 | 0.1 | 6.93× slower | 11,627 |
-| Mustache | 4.2.0 | 43,763 | 0.023 | 0.1 | 7.98× slower | 10,121 |
-| Lodash template | 4.18.1 | 43,422 | 0.023 | 0.1 | 8.04× slower | 11,627 |
-| Nunjucks | 3.2.4 | 20,886 | 0.048 | 0.1 | 16.72× slower | 11,627 |
-| EJS | 7.0.2 | 20,702 | 0.048 | 0.1 | 16.87× slower | 11,627 |
-| LiquidJS | 10.31.0 | 8,500 | 0.118 | 0.2 | 41.08× slower | 11,627 |
-| PHP (node-php-runner) | 2.0.0 | 122 | 8.27 | 2.1 | 2864.82× slower | 11,425 |
+| Teddy | 2.3.7 | 354,525 | 2.9e-3 | 0.2 | same | 11,795 |
+| art-template | 4.13.4 | 286,582 | 3.5e-3 | 0.2 | 1.24× slower | 11,627 |
+| Eta | 4.6.1 | 275,117 | 3.7e-3 | 0.2 | 1.29× slower | 11,425 |
+| Pug | 3.0.4 | 252,165 | 4.0e-3 | 0.2 | 1.41× slower | 7,782 |
+| Squirrelly | 10.0.0 | 214,524 | 4.7e-3 | 0.2 | 1.65× slower | 11,425 |
+| Marko | 6.5.6 | 196,125 | 5.2e-3 | 0.1 | 1.81× slower | 7,474 |
+| doT | 1.1.3 | 102,067 | 9.9e-3 | 0.1 | 3.47× slower | 11,627 |
+| Handlebars | 4.7.10 | 57,043 | 0.018 | 0.2 | 6.22× slower | 10,121 |
+| Dust.js | 3.0.1 | 51,292 | 0.020 | 0.1 | 6.91× slower | 11,627 |
+| Mustache | 4.2.0 | 44,721 | 0.022 | 0.1 | 7.93× slower | 10,121 |
+| Lodash template | 4.18.1 | 44,372 | 0.023 | 0.2 | 7.99× slower | 11,627 |
+| Nunjucks | 3.2.4 | 20,997 | 0.048 | 0.2 | 16.88× slower | 11,627 |
+| EJS | 7.0.2 | 20,742 | 0.048 | 0.1 | 17.09× slower | 11,627 |
+| LiquidJS | 10.31.0 | 8,488 | 0.118 | 0.2 | 41.77× slower | 11,627 |
+| PHP (node-php-runner) | 2.0.1 | 121 | 8.26 | 1.2 | 2917.97× slower | 11,425 |
 
 ### Large table
 
@@ -176,21 +176,21 @@ Geometric mean of the per scenario ratios to Teddy.
 
 | Engine | Version | Renders/sec | Mean ms | ± % | vs Teddy | Output bytes |
 | --- | --- | --: | --: | --: | --- | --: |
-| Teddy | 2.3.5 | 11,979 | 0.086 | 0.5 | same | 238,758 |
-| Eta | 4.6.1 | 9,599 | 0.105 | 0.3 | 1.25× slower | 237,757 |
-| art-template | 4.13.4 | 9,000 | 0.113 | 0.4 | 1.33× slower | 238,758 |
-| Marko | 6.5.6 | 8,258 | 0.122 | 0.3 | 1.45× slower | 156,732 |
-| Pug | 3.0.4 | 7,763 | 0.132 | 0.5 | 1.54× slower | 156,734 |
-| Squirrelly | 10.0.0 | 7,632 | 0.132 | 0.3 | 1.57× slower | 237,757 |
-| doT | 1.1.3 | 3,272 | 0.307 | 0.4 | 3.66× slower | 238,758 |
-| Handlebars | 4.7.10 | 3,191 | 0.318 | 0.5 | 3.75× slower | 233,753 |
-| Lodash template | 4.18.1 | 2,093 | 0.479 | 0.2 | 5.72× slower | 238,758 |
-| Dust.js | 3.0.1 | 2,049 | 0.489 | 0.2 | 5.85× slower | 238,758 |
-| Mustache | 4.2.0 | 1,510 | 0.665 | 0.4 | 7.94× slower | 233,753 |
-| Nunjucks | 3.2.4 | 1,382 | 0.725 | 0.2 | 8.67× slower | 238,758 |
-| EJS | 7.0.2 | 794 | 1.26 | 0.2 | 15.09× slower | 238,758 |
-| LiquidJS | 10.31.0 | 392 | 2.56 | 0.6 | 30.58× slower | 238,758 |
-| PHP (node-php-runner) | 2.0.0 | 56.1 | 17.94 | 2.3 | 213.59× slower | 237,757 |
+| Teddy | 2.3.7 | 12,217 | 0.084 | 0.5 | same | 238,758 |
+| Eta | 4.6.1 | 9,396 | 0.107 | 0.2 | 1.30× slower | 237,757 |
+| art-template | 4.13.4 | 8,935 | 0.114 | 0.4 | 1.37× slower | 238,758 |
+| Marko | 6.5.6 | 8,226 | 0.123 | 0.3 | 1.49× slower | 156,732 |
+| Pug | 3.0.4 | 8,008 | 0.127 | 0.5 | 1.53× slower | 156,734 |
+| Squirrelly | 10.0.0 | 7,909 | 0.127 | 0.3 | 1.54× slower | 237,757 |
+| Handlebars | 4.7.10 | 3,376 | 0.300 | 0.5 | 3.62× slower | 233,753 |
+| doT | 1.1.3 | 3,329 | 0.302 | 0.4 | 3.67× slower | 238,758 |
+| Lodash template | 4.18.1 | 2,108 | 0.476 | 0.2 | 5.80× slower | 238,758 |
+| Dust.js | 3.0.1 | 1,941 | 0.516 | 0.2 | 6.29× slower | 238,758 |
+| Mustache | 4.2.0 | 1,704 | 0.590 | 0.4 | 7.17× slower | 233,753 |
+| Nunjucks | 3.2.4 | 1,390 | 0.720 | 0.2 | 8.79× slower | 238,758 |
+| EJS | 7.0.2 | 819 | 1.22 | 0.3 | 14.92× slower | 238,758 |
+| LiquidJS | 10.31.0 | 405 | 2.48 | 0.5 | 30.19× slower | 238,758 |
+| PHP (node-php-runner) | 2.0.1 | 55.5 | 18.11 | 2.1 | 220.06× slower | 237,757 |
 
 ### Partials
 
@@ -198,21 +198,21 @@ a shell that pulls in a header and a footer once and a product partial 24 times.
 
 | Engine | Version | Renders/sec | Mean ms | ± % | vs Teddy | Output bytes |
 | --- | --- | --: | --: | --: | --- | --: |
-| Teddy | 2.3.5 | 262,794 | 3.9e-3 | 0.2 | same | 10,958 |
-| Pug | 3.0.4 | 180,346 | 5.6e-3 | 0.2 | 1.46× slower | 8,611 |
-| Marko | 6.5.6 | 165,623 | 6.1e-3 | 0.2 | 1.59× slower | 8,247 |
-| Squirrelly | 10.0.0 | 147,256 | 6.9e-3 | 0.2 | 1.78× slower | 10,672 |
-| Eta | 4.6.1 | 127,578 | 8.0e-3 | 0.2 | 2.06× slower | 10,672 |
-| doT | 1.1.3 | 76,553 | 0.013 | 0.2 | 3.43× slower | 10,931 |
-| Dust.js | 3.0.1 | 39,091 | 0.026 | 0.2 | 6.72× slower | 10,883 |
-| Lodash template | 4.18.1 | 26,111 | 0.039 | 0.2 | 10.06× slower | 10,883 |
-| Handlebars | 4.7.10 | 25,437 | 0.040 | 0.2 | 10.33× slower | 11,648 |
-| Mustache | 4.2.0 | 19,708 | 0.051 | 0.2 | 13.33× slower | 11,708 |
-| Nunjucks | 3.2.4 | 12,376 | 0.092 | 2.9 | 21.23× slower | 10,883 |
-| EJS | 7.0.2 | 7,102 | 0.141 | 0.1 | 37.00× slower | 10,883 |
-| art-template | 4.13.4 | 7,048 | 0.148 | 1.4 | 37.28× slower | 10,883 |
-| LiquidJS | 10.31.0 | 6,001 | 0.169 | 0.4 | 43.79× slower | 10,883 |
-| PHP (node-php-runner) | 2.0.0 | 113 | 8.96 | 2.0 | 2333.78× slower | 10,672 |
+| Teddy | 2.3.7 | 267,400 | 3.8e-3 | 0.2 | same | 10,958 |
+| Pug | 3.0.4 | 184,564 | 5.5e-3 | 0.2 | 1.45× slower | 8,611 |
+| Marko | 6.5.6 | 164,943 | 6.1e-3 | 0.2 | 1.62× slower | 8,247 |
+| Squirrelly | 10.0.0 | 150,143 | 6.7e-3 | 0.2 | 1.78× slower | 10,672 |
+| Eta | 4.6.1 | 130,078 | 7.8e-3 | 0.2 | 2.06× slower | 10,672 |
+| doT | 1.1.3 | 80,632 | 0.012 | 0.1 | 3.32× slower | 10,931 |
+| Dust.js | 3.0.1 | 41,647 | 0.024 | 0.2 | 6.42× slower | 10,883 |
+| Lodash template | 4.18.1 | 26,834 | 0.037 | 0.1 | 9.96× slower | 10,883 |
+| Handlebars | 4.7.10 | 25,434 | 0.040 | 0.1 | 10.51× slower | 11,648 |
+| Mustache | 4.2.0 | 19,250 | 0.052 | 0.1 | 13.89× slower | 11,708 |
+| Nunjucks | 3.2.4 | 12,358 | 0.093 | 2.8 | 21.64× slower | 10,883 |
+| EJS | 7.0.2 | 7,211 | 0.139 | 0.2 | 37.08× slower | 10,883 |
+| art-template | 4.13.4 | 7,020 | 0.148 | 1.3 | 38.09× slower | 10,883 |
+| LiquidJS | 10.31.0 | 5,882 | 0.172 | 0.4 | 45.46× slower | 10,883 |
+| PHP (node-php-runner) | 2.0.1 | 119 | 8.39 | 0.8 | 2239.31× slower | 10,672 |
 
 ### Full page
 
@@ -220,21 +220,21 @@ a complete document: head, header, banner, else-if chain, 24 products, a 25 row 
 
 | Engine | Version | Renders/sec | Mean ms | ± % | vs Teddy | Output bytes |
 | --- | --- | --: | --: | --: | --- | --: |
-| Teddy | 2.3.5 | 173,460 | 5.9e-3 | 0.2 | same | 17,397 |
-| Pug | 3.0.4 | 120,832 | 8.4e-3 | 0.2 | 1.44× slower | 11,824 |
-| Marko | 6.5.6 | 114,577 | 8.9e-3 | 0.2 | 1.51× slower | 11,438 |
-| Squirrelly | 10.0.0 | 107,180 | 9.5e-3 | 0.2 | 1.62× slower | 17,067 |
-| Eta | 4.6.1 | 99,850 | 0.010 | 0.2 | 1.74× slower | 17,067 |
-| doT | 1.1.3 | 53,265 | 0.019 | 0.1 | 3.26× slower | 17,364 |
-| Dust.js | 3.0.1 | 28,247 | 0.036 | 0.2 | 6.14× slower | 17,328 |
-| Handlebars | 4.7.10 | 21,155 | 0.048 | 0.3 | 8.20× slower | 18,765 |
-| Lodash template | 4.18.1 | 19,923 | 0.050 | 0.2 | 8.71× slower | 17,308 |
-| Mustache | 4.2.0 | 14,991 | 0.067 | 0.1 | 11.57× slower | 18,837 |
-| Nunjucks | 3.2.4 | 11,590 | 0.102 | 3.2 | 14.97× slower | 17,308 |
-| art-template | 4.13.4 | 6,952 | 0.150 | 1.3 | 24.95× slower | 17,308 |
-| EJS | 7.0.2 | 5,946 | 0.169 | 0.2 | 29.17× slower | 17,308 |
-| LiquidJS | 10.31.0 | 4,408 | 0.229 | 0.4 | 39.35× slower | 17,308 |
-| PHP (node-php-runner) | 2.0.0 | 110 | 9.12 | 1.6 | 1571.86× slower | 17,067 |
+| Teddy | 2.3.7 | 180,319 | 5.6e-3 | 0.2 | same | 17,397 |
+| Pug | 3.0.4 | 125,711 | 8.1e-3 | 0.2 | 1.43× slower | 11,824 |
+| Marko | 6.5.6 | 111,904 | 9.0e-3 | 0.1 | 1.61× slower | 11,438 |
+| Squirrelly | 10.0.0 | 107,874 | 9.4e-3 | 0.2 | 1.67× slower | 17,067 |
+| Eta | 4.6.1 | 101,733 | 0.010 | 0.2 | 1.77× slower | 17,067 |
+| doT | 1.1.3 | 55,367 | 0.018 | 0.1 | 3.26× slower | 17,364 |
+| Dust.js | 3.0.1 | 28,853 | 0.035 | 0.2 | 6.25× slower | 17,328 |
+| Handlebars | 4.7.10 | 21,222 | 0.048 | 0.2 | 8.50× slower | 18,765 |
+| Lodash template | 4.18.1 | 20,633 | 0.049 | 0.1 | 8.74× slower | 17,308 |
+| Mustache | 4.2.0 | 15,664 | 0.064 | 0.1 | 11.51× slower | 18,837 |
+| Nunjucks | 3.2.4 | 11,634 | 0.100 | 3.1 | 15.50× slower | 17,308 |
+| art-template | 4.13.4 | 6,993 | 0.148 | 1.2 | 25.79× slower | 17,308 |
+| EJS | 7.0.2 | 6,079 | 0.165 | 0.1 | 29.66× slower | 17,308 |
+| LiquidJS | 10.31.0 | 4,351 | 0.232 | 0.4 | 41.45× slower | 17,308 |
+| PHP (node-php-runner) | 2.0.1 | 117 | 8.61 | 1.4 | 1545.36× slower | 17,067 |
 
 ## cold (compile and render together, engine cache off)
 
@@ -244,21 +244,21 @@ a complete document: head, header, banner, else-if chain, 24 products, a 25 row 
 
 | Engine | Version | Renders/sec | Mean ms | ± % | vs Teddy | Output bytes |
 | --- | --- | --: | --: | --: | --- | --: |
-| doT | 1.1.3 | 41,978 | 0.024 | 0.2 | 11.64× faster | 1,275 |
-| EJS | 7.0.2 | 28,578 | 0.035 | 0.2 | 7.93× faster | 1,258 |
-| Eta | 4.6.1 | 23,565 | 0.043 | 0.2 | 6.54× faster | 1,258 |
-| Squirrelly | 10.0.0 | 18,159 | 0.055 | 0.2 | 5.04× faster | 1,258 |
-| art-template | 4.13.4 | 14,100 | 0.073 | 0.6 | 3.91× faster | 1,259 |
-| Mustache | 4.2.0 | 10,717 | 0.094 | 0.2 | 2.97× faster | 1,278 |
-| LiquidJS | 10.31.0 | 10,474 | 0.099 | 1.0 | 2.90× faster | 1,258 |
-| Lodash template | 4.18.1 | 10,086 | 0.103 | 1.5 | 2.80× faster | 1,258 |
-| Nunjucks | 3.2.4 | 8,000 | 0.126 | 0.3 | 2.22× faster | 1,258 |
-| Teddy | 2.3.5 | 3,606 | 0.286 | 0.9 | same | 1,258 |
-| Handlebars | 4.7.10 | 2,920 | 0.346 | 0.4 | 1.23× slower | 1,258 |
-| Dust.js | 3.0.1 | 2,215 | 0.454 | 0.4 | 1.63× slower | 1,258 |
-| Marko | 6.5.6 | 1,123 | 0.958 | 2.7 | 3.21× slower | 1,140 |
-| Pug | 3.0.4 | 488 | 2.06 | 0.6 | 7.39× slower | 1,158 |
-| PHP (node-php-runner) | 2.0.0 | 107 | 9.38 | 1.1 | 33.73× slower | 1,258 |
+| doT | 1.1.3 | 43,294 | 0.023 | 0.2 | 12.16× faster | 1,275 |
+| EJS | 7.0.2 | 29,424 | 0.034 | 0.2 | 8.27× faster | 1,258 |
+| Eta | 4.6.1 | 23,298 | 0.043 | 0.2 | 6.54× faster | 1,258 |
+| Squirrelly | 10.0.0 | 18,484 | 0.055 | 0.2 | 5.19× faster | 1,258 |
+| art-template | 4.13.4 | 14,489 | 0.070 | 0.5 | 4.07× faster | 1,259 |
+| Mustache | 4.2.0 | 10,895 | 0.092 | 0.2 | 3.06× faster | 1,278 |
+| LiquidJS | 10.31.0 | 10,482 | 0.099 | 1.0 | 2.94× faster | 1,258 |
+| Lodash template | 4.18.1 | 10,039 | 0.104 | 1.4 | 2.82× faster | 1,258 |
+| Nunjucks | 3.2.4 | 8,048 | 0.125 | 0.3 | 2.26× faster | 1,258 |
+| Teddy | 2.3.7 | 3,560 | 0.288 | 0.8 | same | 1,258 |
+| Handlebars | 4.7.10 | 2,970 | 0.340 | 0.4 | 1.20× slower | 1,258 |
+| Dust.js | 3.0.1 | 2,265 | 0.443 | 0.3 | 1.57× slower | 1,258 |
+| Marko | 6.5.6 | 1,151 | 0.924 | 2.4 | 3.09× slower | 1,140 |
+| Pug | 3.0.4 | 498 | 2.02 | 0.5 | 7.15× slower | 1,158 |
+| PHP (node-php-runner) | 2.0.1 | 107 | 9.35 | 1.3 | 33.16× slower | 1,258 |
 
 ### Conditionals
 
@@ -266,21 +266,21 @@ a complete document: head, header, banner, else-if chain, 24 products, a 25 row 
 
 | Engine | Version | Renders/sec | Mean ms | ± % | vs Teddy | Output bytes |
 | --- | --- | --: | --: | --: | --- | --: |
-| doT | 1.1.3 | 51,672 | 0.020 | 0.1 | 42.86× faster | 492 |
-| EJS | 7.0.2 | 41,708 | 0.024 | 0.2 | 34.59× faster | 492 |
-| Eta | 4.6.1 | 25,852 | 0.039 | 0.2 | 21.44× faster | 478 |
-| art-template | 4.13.4 | 19,881 | 0.051 | 0.6 | 16.49× faster | 492 |
-| Squirrelly | 10.0.0 | 19,348 | 0.052 | 0.2 | 16.05× faster | 478 |
-| LiquidJS | 10.31.0 | 16,524 | 0.065 | 1.8 | 13.70× faster | 492 |
-| Lodash template | 4.18.1 | 10,907 | 0.095 | 1.5 | 9.05× faster | 492 |
-| Mustache | 4.2.0 | 9,800 | 0.103 | 0.2 | 8.13× faster | 454 |
-| Nunjucks | 3.2.4 | 6,954 | 0.145 | 0.3 | 5.77× faster | 492 |
-| Handlebars | 4.7.10 | 2,910 | 0.348 | 0.5 | 2.41× faster | 453 |
-| Dust.js | 3.0.1 | 2,282 | 0.439 | 0.2 | 1.89× faster | 516 |
-| Teddy | 2.3.5 | 1,206 | 0.843 | 0.9 | same | 516 |
-| Marko | 6.5.6 | 1,013 | 1.03 | 2.1 | 1.19× slower | 392 |
-| Pug | 3.0.4 | 873 | 1.15 | 0.4 | 1.38× slower | 410 |
-| PHP (node-php-runner) | 2.0.0 | 107 | 9.40 | 1.8 | 11.26× slower | 478 |
+| doT | 1.1.3 | 52,502 | 0.019 | 0.1 | 44.41× faster | 492 |
+| EJS | 7.0.2 | 41,468 | 0.024 | 0.2 | 35.08× faster | 492 |
+| Eta | 4.6.1 | 26,239 | 0.039 | 0.2 | 22.19× faster | 478 |
+| art-template | 4.13.4 | 20,056 | 0.051 | 0.5 | 16.96× faster | 492 |
+| Squirrelly | 10.0.0 | 19,364 | 0.052 | 0.2 | 16.38× faster | 478 |
+| LiquidJS | 10.31.0 | 16,479 | 0.064 | 1.3 | 13.94× faster | 492 |
+| Lodash template | 4.18.1 | 11,042 | 0.095 | 1.5 | 9.34× faster | 492 |
+| Mustache | 4.2.0 | 9,888 | 0.102 | 0.2 | 8.36× faster | 454 |
+| Nunjucks | 3.2.4 | 7,047 | 0.143 | 0.2 | 5.96× faster | 492 |
+| Handlebars | 4.7.10 | 2,941 | 0.345 | 0.5 | 2.49× faster | 453 |
+| Dust.js | 3.0.1 | 2,280 | 0.440 | 0.3 | 1.93× faster | 516 |
+| Teddy | 2.3.7 | 1,182 | 0.859 | 0.9 | same | 516 |
+| Marko | 6.5.6 | 1,032 | 1.01 | 2.0 | 1.15× slower | 392 |
+| Pug | 3.0.4 | 892 | 1.12 | 0.3 | 1.32× slower | 410 |
+| PHP (node-php-runner) | 2.0.1 | 109 | 9.22 | 1.0 | 10.87× slower | 478 |
 
 ### Loops
 
@@ -288,21 +288,21 @@ a complete document: head, header, banner, else-if chain, 24 products, a 25 row 
 
 | Engine | Version | Renders/sec | Mean ms | ± % | vs Teddy | Output bytes |
 | --- | --- | --: | --: | --: | --- | --: |
-| doT | 1.1.3 | 36,404 | 0.028 | 0.2 | 13.14× faster | 11,627 |
-| art-template | 4.13.4 | 26,415 | 0.039 | 0.5 | 9.53× faster | 11,627 |
-| Eta | 4.6.1 | 26,153 | 0.039 | 0.2 | 9.44× faster | 11,425 |
-| Squirrelly | 10.0.0 | 19,549 | 0.052 | 0.2 | 7.06× faster | 11,425 |
-| EJS | 7.0.2 | 15,338 | 0.066 | 0.2 | 5.54× faster | 11,627 |
-| Mustache | 4.2.0 | 10,660 | 0.094 | 0.2 | 3.85× faster | 10,121 |
-| Lodash template | 4.18.1 | 8,213 | 0.125 | 1.0 | 2.96× faster | 11,627 |
-| Nunjucks | 3.2.4 | 6,827 | 0.148 | 0.3 | 2.46× faster | 11,627 |
-| LiquidJS | 10.31.0 | 5,709 | 0.179 | 0.7 | 2.06× faster | 11,627 |
-| Handlebars | 4.7.10 | 4,643 | 0.220 | 0.7 | 1.68× faster | 10,121 |
-| Dust.js | 3.0.1 | 2,905 | 0.347 | 0.4 | 1.05× faster | 11,627 |
-| Teddy | 2.3.5 | 2,771 | 0.370 | 0.8 | same | 11,795 |
-| Marko | 6.5.6 | 1,749 | 0.594 | 1.5 | 1.58× slower | 7,474 |
-| Pug | 3.0.4 | 883 | 1.14 | 0.4 | 3.14× slower | 7,782 |
-| PHP (node-php-runner) | 2.0.0 | 104 | 9.70 | 1.5 | 26.74× slower | 11,425 |
+| doT | 1.1.3 | 36,829 | 0.027 | 0.1 | 13.60× faster | 11,627 |
+| Eta | 4.6.1 | 26,715 | 0.038 | 0.2 | 9.87× faster | 11,425 |
+| art-template | 4.13.4 | 25,755 | 0.040 | 0.6 | 9.51× faster | 11,627 |
+| Squirrelly | 10.0.0 | 19,553 | 0.052 | 0.2 | 7.22× faster | 11,425 |
+| EJS | 7.0.2 | 15,097 | 0.066 | 0.1 | 5.58× faster | 11,627 |
+| Mustache | 4.2.0 | 10,719 | 0.094 | 0.2 | 3.96× faster | 10,121 |
+| Lodash template | 4.18.1 | 8,266 | 0.124 | 1.2 | 3.05× faster | 11,627 |
+| Nunjucks | 3.2.4 | 7,049 | 0.142 | 0.2 | 2.60× faster | 11,627 |
+| LiquidJS | 10.31.0 | 5,968 | 0.171 | 0.6 | 2.20× faster | 11,627 |
+| Handlebars | 4.7.10 | 4,762 | 0.214 | 0.6 | 1.76× faster | 10,121 |
+| Dust.js | 3.0.1 | 2,917 | 0.346 | 0.4 | 1.08× faster | 11,627 |
+| Teddy | 2.3.7 | 2,708 | 0.377 | 0.9 | same | 11,795 |
+| Marko | 6.5.6 | 1,778 | 0.583 | 1.5 | 1.52× slower | 7,474 |
+| Pug | 3.0.4 | 866 | 1.16 | 0.4 | 3.13× slower | 7,782 |
+| PHP (node-php-runner) | 2.0.1 | 105 | 9.55 | 1.2 | 25.78× slower | 11,425 |
 
 ### Large table
 
@@ -310,21 +310,21 @@ a complete document: head, header, banner, else-if chain, 24 products, a 25 row 
 
 | Engine | Version | Renders/sec | Mean ms | ± % | vs Teddy | Output bytes |
 | --- | --- | --: | --: | --: | --- | --: |
-| Eta | 4.6.1 | 7,069 | 0.144 | 0.4 | 2.40× faster | 237,757 |
-| art-template | 4.13.4 | 6,885 | 0.148 | 0.5 | 2.34× faster | 238,758 |
-| Squirrelly | 10.0.0 | 5,723 | 0.178 | 0.6 | 1.94× faster | 237,757 |
-| doT | 1.1.3 | 3,057 | 0.330 | 0.4 | 1.04× faster | 238,758 |
-| Teddy | 2.3.5 | 2,948 | 0.346 | 0.8 | same | 238,758 |
-| Handlebars | 4.7.10 | 2,193 | 0.461 | 0.5 | 1.34× slower | 233,753 |
-| Marko | 6.5.6 | 1,465 | 0.701 | 1.2 | 2.01× slower | 156,732 |
-| Mustache | 4.2.0 | 1,422 | 0.706 | 0.4 | 2.07× slower | 233,753 |
-| Lodash template | 4.18.1 | 1,335 | 1.12 | 13.5 | 2.21× slower | 238,758 |
-| Nunjucks | 3.2.4 | 1,209 | 0.829 | 0.3 | 2.44× slower | 238,758 |
-| Dust.js | 3.0.1 | 1,147 | 0.875 | 0.3 | 2.57× slower | 238,758 |
-| Pug | 3.0.4 | 904 | 1.12 | 0.7 | 3.26× slower | 156,734 |
-| EJS | 7.0.2 | 795 | 1.26 | 0.4 | 3.71× slower | 238,758 |
-| LiquidJS | 10.31.0 | 386 | 2.60 | 0.7 | 7.64× slower | 238,758 |
-| PHP (node-php-runner) | 2.0.0 | 51.8 | 19.39 | 2.2 | 56.86× slower | 237,757 |
+| Eta | 4.6.1 | 7,208 | 0.141 | 0.4 | 2.49× faster | 237,757 |
+| art-template | 4.13.4 | 7,045 | 0.145 | 0.5 | 2.43× faster | 238,758 |
+| Squirrelly | 10.0.0 | 5,794 | 0.176 | 0.5 | 2.00× faster | 237,757 |
+| doT | 1.1.3 | 3,044 | 0.331 | 0.4 | 1.05× faster | 238,758 |
+| Teddy | 2.3.7 | 2,893 | 0.353 | 0.8 | same | 238,758 |
+| Handlebars | 4.7.10 | 2,133 | 0.474 | 0.5 | 1.36× slower | 233,753 |
+| Marko | 6.5.6 | 1,446 | 0.714 | 1.4 | 2.00× slower | 156,732 |
+| Mustache | 4.2.0 | 1,431 | 0.702 | 0.4 | 2.02× slower | 233,753 |
+| Lodash template | 4.18.1 | 1,388 | 1.06 | 12.5 | 2.08× slower | 238,758 |
+| Nunjucks | 3.2.4 | 1,239 | 0.809 | 0.3 | 2.34× slower | 238,758 |
+| Dust.js | 3.0.1 | 1,198 | 0.836 | 0.2 | 2.42× slower | 238,758 |
+| Pug | 3.0.4 | 903 | 1.11 | 0.6 | 3.20× slower | 156,734 |
+| EJS | 7.0.2 | 802 | 1.25 | 0.2 | 3.61× slower | 238,758 |
+| LiquidJS | 10.31.0 | 393 | 2.55 | 0.6 | 7.37× slower | 238,758 |
+| PHP (node-php-runner) | 2.0.1 | 51.6 | 19.52 | 2.5 | 56.11× slower | 237,757 |
 
 ### Partials
 
@@ -332,21 +332,21 @@ a shell that pulls in a header and a footer once and a product partial 24 times.
 
 | Engine | Version | Renders/sec | Mean ms | ± % | vs Teddy | Output bytes |
 | --- | --- | --: | --: | --: | --- | --: |
-| doT | 1.1.3 | 27,657 | 0.036 | 0.1 | 22.19× faster | 10,931 |
-| Eta | 4.6.1 | 25,610 | 0.039 | 0.2 | 20.55× faster | 10,672 |
-| Squirrelly | 10.0.0 | 20,676 | 0.049 | 0.2 | 16.59× faster | 10,672 |
-| Mustache | 4.2.0 | 6,425 | 0.156 | 0.2 | 5.16× faster | 11,708 |
-| Lodash template | 4.18.1 | 5,559 | 0.184 | 1.0 | 4.46× faster | 10,883 |
-| Dust.js | 3.0.1 | 3,437 | 0.293 | 0.3 | 2.76× faster | 10,883 |
-| Handlebars | 4.7.10 | 1,952 | 0.518 | 0.5 | 1.57× faster | 11,648 |
-| EJS | 7.0.2 | 1,770 | 0.567 | 0.3 | 1.42× faster | 10,883 |
-| Teddy | 2.3.5 | 1,246 | 0.818 | 1.0 | same | 10,958 |
-| art-template | 4.13.4 | 1,130 | 0.897 | 0.8 | 1.10× slower | 10,883 |
-| LiquidJS | 10.31.0 | 749 | 1.34 | 0.5 | 1.66× slower | 10,883 |
-| Nunjucks | 3.2.4 | 547 | 1.84 | 0.7 | 2.28× slower | 10,883 |
-| Marko | 6.5.6 | 461 | 2.25 | 2.3 | 2.70× slower | 8,247 |
-| Pug | 3.0.4 | 440 | 2.29 | 0.9 | 2.83× slower | 8,611 |
-| PHP (node-php-runner) | 2.0.0 | 98.8 | 10.17 | 1.4 | 12.62× slower | 10,672 |
+| doT | 1.1.3 | 27,781 | 0.036 | 0.2 | 23.65× faster | 10,931 |
+| Eta | 4.6.1 | 25,770 | 0.039 | 0.3 | 21.94× faster | 10,672 |
+| Squirrelly | 10.0.0 | 20,967 | 0.048 | 0.2 | 17.85× faster | 10,672 |
+| Mustache | 4.2.0 | 6,413 | 0.157 | 0.3 | 5.46× faster | 11,708 |
+| Lodash template | 4.18.1 | 5,581 | 0.184 | 1.1 | 4.75× faster | 10,883 |
+| Dust.js | 3.0.1 | 3,470 | 0.290 | 0.4 | 2.95× faster | 10,883 |
+| Handlebars | 4.7.10 | 1,990 | 0.508 | 0.5 | 1.69× faster | 11,648 |
+| EJS | 7.0.2 | 1,858 | 0.541 | 0.4 | 1.58× faster | 10,883 |
+| Teddy | 2.3.7 | 1,175 | 0.870 | 1.1 | same | 10,958 |
+| art-template | 4.13.4 | 1,121 | 0.906 | 0.9 | 1.05× slower | 10,883 |
+| LiquidJS | 10.31.0 | 778 | 1.29 | 0.3 | 1.51× slower | 10,883 |
+| Nunjucks | 3.2.4 | 552 | 1.82 | 0.6 | 2.13× slower | 10,883 |
+| Marko | 6.5.6 | 469 | 2.21 | 2.2 | 2.50× slower | 8,247 |
+| Pug | 3.0.4 | 446 | 2.25 | 0.7 | 2.63× slower | 8,611 |
+| PHP (node-php-runner) | 2.0.1 | 100 | 9.99 | 1.1 | 11.70× slower | 10,672 |
 
 ### Full page
 
@@ -354,21 +354,21 @@ a complete document: head, header, banner, else-if chain, 24 products, a 25 row 
 
 | Engine | Version | Renders/sec | Mean ms | ± % | vs Teddy | Output bytes |
 | --- | --- | --: | --: | --: | --- | --: |
-| Eta | 4.6.1 | 18,488 | 0.055 | 0.2 | 43.95× faster | 17,067 |
-| doT | 1.1.3 | 18,447 | 0.055 | 0.2 | 43.86× faster | 17,364 |
-| Squirrelly | 10.0.0 | 14,151 | 0.072 | 0.3 | 33.64× faster | 17,067 |
-| Mustache | 4.2.0 | 4,383 | 0.229 | 0.3 | 10.42× faster | 18,837 |
-| Lodash template | 4.18.1 | 4,121 | 0.247 | 0.8 | 9.80× faster | 17,308 |
-| Dust.js | 3.0.1 | 1,756 | 0.573 | 0.4 | 4.17× faster | 17,328 |
-| EJS | 7.0.2 | 1,646 | 0.613 | 0.6 | 3.91× faster | 17,308 |
-| Handlebars | 4.7.10 | 1,110 | 0.913 | 0.8 | 2.64× faster | 18,765 |
-| art-template | 4.13.4 | 1,021 | 0.989 | 0.8 | 2.43× faster | 17,308 |
-| LiquidJS | 10.31.0 | 677 | 1.48 | 0.5 | 1.61× faster | 17,308 |
-| Nunjucks | 3.2.4 | 607 | 1.66 | 0.9 | 1.44× faster | 17,308 |
-| Teddy | 2.3.5 | 421 | 2.40 | 1.2 | same | 17,397 |
-| Marko | 6.5.6 | 326 | 3.16 | 2.4 | 1.29× slower | 11,438 |
-| Pug | 3.0.4 | 236 | 4.25 | 0.6 | 1.78× slower | 11,824 |
-| PHP (node-php-runner) | 2.0.0 | 94.6 | 10.62 | 1.6 | 4.44× slower | 17,067 |
+| doT | 1.1.3 | 19,288 | 0.052 | 0.2 | 46.84× faster | 17,364 |
+| Eta | 4.6.1 | 18,896 | 0.053 | 0.2 | 45.89× faster | 17,067 |
+| Squirrelly | 10.0.0 | 14,936 | 0.067 | 0.1 | 36.27× faster | 17,067 |
+| Mustache | 4.2.0 | 4,475 | 0.225 | 0.3 | 10.87× faster | 18,837 |
+| Lodash template | 4.18.1 | 4,284 | 0.237 | 0.7 | 10.40× faster | 17,308 |
+| Dust.js | 3.0.1 | 1,809 | 0.555 | 0.4 | 4.39× faster | 17,328 |
+| EJS | 7.0.2 | 1,678 | 0.599 | 0.4 | 4.08× faster | 17,308 |
+| Handlebars | 4.7.10 | 1,173 | 0.858 | 0.5 | 2.85× faster | 18,765 |
+| art-template | 4.13.4 | 1,027 | 0.987 | 1.0 | 2.49× faster | 17,308 |
+| LiquidJS | 10.31.0 | 709 | 1.41 | 0.3 | 1.72× faster | 17,308 |
+| Nunjucks | 3.2.4 | 632 | 1.59 | 0.8 | 1.53× faster | 17,308 |
+| Teddy | 2.3.7 | 412 | 2.45 | 1.0 | same | 17,397 |
+| Marko | 6.5.6 | 340 | 3.03 | 2.3 | 1.21× slower | 11,438 |
+| Pug | 3.0.4 | 241 | 4.16 | 0.5 | 1.71× slower | 11,824 |
+| PHP (node-php-runner) | 2.0.1 | 97.4 | 10.32 | 1.5 | 4.23× slower | 17,067 |
 
 ## In a browser, cached (chromium)
 
@@ -387,21 +387,21 @@ Ratios are against **Teddy (emitted js)**, since that is the like for like again
 
 | Engine | Compiled | Renders/sec | Mean ms | vs Teddy | Output bytes |
 | --- | --- | --: | --: | --- | --: |
-| art-template | in page | 1,348,431 | 7.4e-4 | 1.35× faster | 1,259 |
-| Pug | ahead of time | 1,041,018 | 9.6e-4 | 1.05× faster | 1,158 |
-| Teddy (emitted js) | ahead of time | 995,757 | 1.0e-3 | same | 1,258 |
-| Eta | in page | 887,303 | 1.1e-3 | 1.12× slower | 1,258 |
-| Squirrelly | in page | 855,003 | 1.2e-3 | 1.16× slower | 1,258 |
-| Marko | ahead of time | 816,636 | 1.2e-3 | 1.22× slower | 1,140 |
-| doT | in page | 645,536 | 1.5e-3 | 1.54× slower | 1,275 |
-| Handlebars | in page | 492,791 | 2.0e-3 | 2.02× slower | 1,258 |
-| Teddy (tree walk) | in page | 447,305 | 2.2e-3 | 2.23× slower | 1,258 |
-| Nunjucks | in page | 427,361 | 2.3e-3 | 2.33× slower | 1,258 |
-| Dust.js | in page | 371,296 | 2.7e-3 | 2.68× slower | 1,258 |
-| Lodash template | in page | 349,178 | 2.9e-3 | 2.85× slower | 1,258 |
-| Mustache | in page | 304,671 | 3.3e-3 | 3.27× slower | 1,278 |
-| EJS | in page | 179,637 | 5.6e-3 | 5.54× slower | 1,258 |
-| LiquidJS | in page | 68,325 | 0.015 | 14.57× slower | 1,258 |
+| art-template | in page | 1,358,408 | 7.4e-4 | 1.32× faster | 1,259 |
+| Pug | ahead of time | 1,057,446 | 9.5e-4 | 1.03× faster | 1,158 |
+| Teddy (emitted js) | ahead of time | 1,026,407 | 9.7e-4 | same | 1,258 |
+| Eta | in page | 892,700 | 1.1e-3 | 1.15× slower | 1,258 |
+| Squirrelly | in page | 865,058 | 1.2e-3 | 1.19× slower | 1,258 |
+| Marko | ahead of time | 832,572 | 1.2e-3 | 1.23× slower | 1,140 |
+| doT | in page | 649,219 | 1.5e-3 | 1.58× slower | 1,275 |
+| Handlebars | in page | 500,420 | 2.0e-3 | 2.05× slower | 1,258 |
+| Teddy (tree walk) | in page | 462,455 | 2.2e-3 | 2.22× slower | 1,258 |
+| Nunjucks | in page | 428,527 | 2.3e-3 | 2.40× slower | 1,258 |
+| Dust.js | in page | 389,442 | 2.6e-3 | 2.64× slower | 1,258 |
+| Lodash template | in page | 355,724 | 2.8e-3 | 2.89× slower | 1,258 |
+| Mustache | in page | 306,883 | 3.3e-3 | 3.34× slower | 1,278 |
+| EJS | in page | 182,429 | 5.5e-3 | 5.63× slower | 1,258 |
+| LiquidJS | in page | 71,227 | 0.014 | 14.41× slower | 1,258 |
 | PHP (node-php-runner) | — | — | — | cannot run client-side | — |
 
 ### Conditionals
@@ -410,21 +410,21 @@ Ratios are against **Teddy (emitted js)**, since that is the like for like again
 
 | Engine | Compiled | Renders/sec | Mean ms | vs Teddy | Output bytes |
 | --- | --- | --: | --: | --- | --: |
-| Squirrelly | in page | 7,029,341 | 1.4e-4 | 1.44× faster | 478 |
-| art-template | in page | 6,959,386 | 1.4e-4 | 1.43× faster | 492 |
-| Pug | ahead of time | 6,760,904 | 1.5e-4 | 1.39× faster | 410 |
-| Eta | in page | 6,574,154 | 1.5e-4 | 1.35× faster | 478 |
-| doT | in page | 5,517,283 | 1.8e-4 | 1.13× faster | 492 |
-| Teddy (emitted js) | ahead of time | 4,871,530 | 2.1e-4 | same | 516 |
-| Marko | ahead of time | 2,715,690 | 3.7e-4 | 1.79× slower | 392 |
-| Nunjucks | in page | 1,503,682 | 6.7e-4 | 3.24× slower | 492 |
-| Dust.js | in page | 1,221,815 | 8.2e-4 | 3.99× slower | 516 |
-| Teddy (tree walk) | in page | 872,655 | 1.1e-3 | 5.58× slower | 516 |
-| Mustache | in page | 790,396 | 1.3e-3 | 6.16× slower | 454 |
-| Lodash template | in page | 710,561 | 1.4e-3 | 6.86× slower | 492 |
-| Handlebars | in page | 655,378 | 1.5e-3 | 7.43× slower | 453 |
-| EJS | in page | 521,939 | 1.9e-3 | 9.33× slower | 492 |
-| LiquidJS | in page | 126,906 | 7.9e-3 | 38.39× slower | 492 |
+| Squirrelly | in page | 7,121,334 | 1.4e-4 | 1.31× faster | 478 |
+| art-template | in page | 6,858,481 | 1.5e-4 | 1.26× faster | 492 |
+| Pug | ahead of time | 6,825,990 | 1.5e-4 | 1.25× faster | 410 |
+| Eta | in page | 6,740,098 | 1.5e-4 | 1.24× faster | 478 |
+| doT | in page | 5,768,266 | 1.7e-4 | 1.06× faster | 492 |
+| Teddy (emitted js) | ahead of time | 5,439,050 | 1.8e-4 | same | 516 |
+| Marko | ahead of time | 2,734,278 | 3.7e-4 | 1.99× slower | 392 |
+| Nunjucks | in page | 1,480,533 | 6.8e-4 | 3.67× slower | 492 |
+| Dust.js | in page | 1,230,306 | 8.1e-4 | 4.42× slower | 516 |
+| Teddy (tree walk) | in page | 878,489 | 1.1e-3 | 6.19× slower | 516 |
+| Mustache | in page | 789,535 | 1.3e-3 | 6.89× slower | 454 |
+| Lodash template | in page | 717,691 | 1.4e-3 | 7.58× slower | 492 |
+| Handlebars | in page | 653,446 | 1.5e-3 | 8.32× slower | 453 |
+| EJS | in page | 521,875 | 1.9e-3 | 10.42× slower | 492 |
+| LiquidJS | in page | 129,194 | 7.7e-3 | 42.10× slower | 492 |
 | PHP (node-php-runner) | — | — | — | cannot run client-side | — |
 
 ### Loops
@@ -433,21 +433,21 @@ Ratios are against **Teddy (emitted js)**, since that is the like for like again
 
 | Engine | Compiled | Renders/sec | Mean ms | vs Teddy | Output bytes |
 | --- | --- | --: | --: | --- | --: |
-| Teddy (emitted js) | ahead of time | 376,157 | 2.7e-3 | same | 11,795 |
-| art-template | in page | 331,132 | 3.0e-3 | 1.14× slower | 11,627 |
-| Eta | in page | 315,667 | 3.2e-3 | 1.19× slower | 11,425 |
-| Pug | ahead of time | 265,975 | 3.8e-3 | 1.41× slower | 7,782 |
-| Squirrelly | in page | 217,506 | 4.6e-3 | 1.73× slower | 11,425 |
-| Marko | ahead of time | 191,762 | 5.2e-3 | 1.96× slower | 7,474 |
-| doT | in page | 150,031 | 6.7e-3 | 2.51× slower | 11,627 |
-| Dust.js | in page | 75,492 | 0.013 | 4.98× slower | 11,627 |
-| Handlebars | in page | 64,032 | 0.016 | 5.87× slower | 10,121 |
-| Mustache | in page | 62,572 | 0.016 | 6.01× slower | 10,121 |
-| Lodash template | in page | 50,269 | 0.020 | 7.48× slower | 11,627 |
-| Nunjucks | in page | 31,937 | 0.031 | 11.78× slower | 11,627 |
-| Teddy (tree walk) | in page | 28,505 | 0.035 | 13.20× slower | 11,795 |
-| EJS | in page | 24,883 | 0.040 | 15.12× slower | 11,627 |
-| LiquidJS | in page | 5,586 | 0.179 | 67.34× slower | 11,627 |
+| Teddy (emitted js) | ahead of time | 392,665 | 2.5e-3 | same | 11,795 |
+| art-template | in page | 336,327 | 3.0e-3 | 1.17× slower | 11,627 |
+| Eta | in page | 317,456 | 3.2e-3 | 1.24× slower | 11,425 |
+| Pug | ahead of time | 268,079 | 3.7e-3 | 1.46× slower | 7,782 |
+| Squirrelly | in page | 217,974 | 4.6e-3 | 1.80× slower | 11,425 |
+| Marko | ahead of time | 201,554 | 5.0e-3 | 1.95× slower | 7,474 |
+| doT | in page | 156,866 | 6.4e-3 | 2.50× slower | 11,627 |
+| Dust.js | in page | 77,051 | 0.013 | 5.10× slower | 11,627 |
+| Mustache | in page | 63,525 | 0.016 | 6.18× slower | 10,121 |
+| Handlebars | in page | 61,419 | 0.016 | 6.39× slower | 10,121 |
+| Lodash template | in page | 50,898 | 0.020 | 7.71× slower | 11,627 |
+| Nunjucks | in page | 31,414 | 0.032 | 12.50× slower | 11,627 |
+| Teddy (tree walk) | in page | 28,428 | 0.035 | 13.81× slower | 11,795 |
+| EJS | in page | 25,132 | 0.040 | 15.62× slower | 11,627 |
+| LiquidJS | in page | 5,678 | 0.176 | 69.16× slower | 11,627 |
 | PHP (node-php-runner) | — | — | — | cannot run client-side | — |
 
 ### Large table
@@ -456,21 +456,21 @@ Ratios are against **Teddy (emitted js)**, since that is the like for like again
 
 | Engine | Compiled | Renders/sec | Mean ms | vs Teddy | Output bytes |
 | --- | --- | --: | --: | --- | --: |
-| Teddy (emitted js) | ahead of time | 12,136 | 0.082 | same | 238,758 |
-| Eta | in page | 9,660 | 0.104 | 1.26× slower | 237,757 |
-| art-template | in page | 9,210 | 0.109 | 1.32× slower | 238,758 |
-| Pug | ahead of time | 8,385 | 0.119 | 1.45× slower | 156,734 |
-| Marko | ahead of time | 7,854 | 0.127 | 1.55× slower | 156,732 |
-| Squirrelly | in page | 7,759 | 0.129 | 1.56× slower | 237,757 |
-| doT | in page | 4,828 | 0.207 | 2.51× slower | 238,758 |
-| Handlebars | in page | 3,458 | 0.289 | 3.51× slower | 233,753 |
-| Dust.js | in page | 3,019 | 0.331 | 4.02× slower | 238,758 |
-| Teddy (tree walk) | in page | 2,412 | 0.415 | 5.03× slower | 238,758 |
-| Lodash template | in page | 2,365 | 0.423 | 5.13× slower | 238,758 |
-| Mustache | in page | 2,292 | 0.436 | 5.29× slower | 233,753 |
-| Nunjucks | in page | 2,126 | 0.470 | 5.71× slower | 238,758 |
-| EJS | in page | 981 | 1.02 | 12.37× slower | 238,758 |
-| LiquidJS | in page | 278 | 3.60 | 43.65× slower | 238,758 |
+| Teddy (emitted js) | ahead of time | 12,302 | 0.081 | same | 238,758 |
+| Eta | in page | 9,824 | 0.102 | 1.25× slower | 237,757 |
+| art-template | in page | 9,156 | 0.109 | 1.34× slower | 238,758 |
+| Pug | ahead of time | 8,346 | 0.120 | 1.47× slower | 156,734 |
+| Marko | ahead of time | 7,963 | 0.126 | 1.54× slower | 156,732 |
+| Squirrelly | in page | 7,881 | 0.127 | 1.56× slower | 237,757 |
+| doT | in page | 4,956 | 0.202 | 2.48× slower | 238,758 |
+| Handlebars | in page | 3,725 | 0.268 | 3.30× slower | 233,753 |
+| Dust.js | in page | 2,555 | 0.391 | 4.82× slower | 238,758 |
+| Teddy (tree walk) | in page | 2,445 | 0.409 | 5.03× slower | 238,758 |
+| Lodash template | in page | 2,392 | 0.418 | 5.14× slower | 238,758 |
+| Mustache | in page | 2,323 | 0.430 | 5.30× slower | 233,753 |
+| Nunjucks | in page | 2,169 | 0.461 | 5.67× slower | 238,758 |
+| EJS | in page | 997 | 1.00 | 12.34× slower | 238,758 |
+| LiquidJS | in page | 277 | 3.61 | 44.38× slower | 238,758 |
 | PHP (node-php-runner) | — | — | — | cannot run client-side | — |
 
 ### Partials
@@ -479,21 +479,21 @@ a shell that pulls in a header and a footer once and a product partial 24 times.
 
 | Engine | Compiled | Renders/sec | Mean ms | vs Teddy | Output bytes |
 | --- | --- | --: | --: | --- | --: |
-| Teddy (emitted js) | ahead of time | 284,399 | 3.5e-3 | same | 10,958 |
-| Pug | ahead of time | 199,436 | 5.0e-3 | 1.43× slower | 8,611 |
-| Marko | ahead of time | 165,793 | 6.0e-3 | 1.72× slower | 8,247 |
-| Squirrelly | in page | 155,433 | 6.4e-3 | 1.83× slower | 10,672 |
-| Eta | in page | 132,539 | 7.5e-3 | 2.15× slower | 10,672 |
-| doT | in page | 120,885 | 8.3e-3 | 2.35× slower | 10,931 |
-| Dust.js | in page | 60,925 | 0.016 | 4.67× slower | 10,883 |
-| Lodash template | in page | 31,023 | 0.032 | 9.17× slower | 10,883 |
-| Mustache | in page | 30,813 | 0.032 | 9.23× slower | 11,708 |
-| Handlebars | in page | 30,734 | 0.033 | 9.25× slower | 11,648 |
-| Teddy (tree walk) | in page | 26,873 | 0.037 | 10.58× slower | 10,958 |
-| Nunjucks | in page | 17,520 | 0.057 | 16.23× slower | 10,883 |
-| art-template | in page | 15,476 | 0.065 | 18.38× slower | 10,883 |
-| EJS | in page | 11,593 | 0.086 | 24.53× slower | 10,883 |
-| LiquidJS | in page | 1,504 | 0.665 | 189.08× slower | 10,883 |
+| Teddy (emitted js) | ahead of time | 291,875 | 3.4e-3 | same | 10,958 |
+| Pug | ahead of time | 192,756 | 5.2e-3 | 1.51× slower | 8,611 |
+| Marko | ahead of time | 166,760 | 6.0e-3 | 1.75× slower | 8,247 |
+| Squirrelly | in page | 156,459 | 6.4e-3 | 1.87× slower | 10,672 |
+| Eta | in page | 142,391 | 7.0e-3 | 2.05× slower | 10,672 |
+| doT | in page | 120,998 | 8.3e-3 | 2.41× slower | 10,931 |
+| Dust.js | in page | 63,696 | 0.016 | 4.58× slower | 10,883 |
+| Lodash template | in page | 31,371 | 0.032 | 9.30× slower | 10,883 |
+| Mustache | in page | 30,874 | 0.032 | 9.45× slower | 11,708 |
+| Handlebars | in page | 30,810 | 0.032 | 9.47× slower | 11,648 |
+| Teddy (tree walk) | in page | 26,756 | 0.037 | 10.91× slower | 10,958 |
+| Nunjucks | in page | 17,641 | 0.057 | 16.55× slower | 10,883 |
+| art-template | in page | 15,459 | 0.065 | 18.88× slower | 10,883 |
+| EJS | in page | 11,628 | 0.086 | 25.10× slower | 10,883 |
+| LiquidJS | in page | 1,545 | 0.647 | 188.95× slower | 10,883 |
 | PHP (node-php-runner) | — | — | — | cannot run client-side | — |
 
 ### Full page
@@ -502,21 +502,21 @@ a complete document: head, header, banner, else-if chain, 24 products, a 25 row 
 
 | Engine | Compiled | Renders/sec | Mean ms | vs Teddy | Output bytes |
 | --- | --- | --: | --: | --- | --: |
-| Teddy (emitted js) | ahead of time | 188,472 | 5.3e-3 | same | 17,397 |
-| Pug | ahead of time | 132,818 | 7.5e-3 | 1.42× slower | 11,824 |
-| Marko | ahead of time | 113,488 | 8.8e-3 | 1.66× slower | 11,438 |
-| Squirrelly | in page | 112,861 | 8.9e-3 | 1.67× slower | 17,067 |
-| Eta | in page | 112,035 | 8.9e-3 | 1.68× slower | 17,067 |
-| doT | in page | 81,816 | 0.012 | 2.30× slower | 17,364 |
-| Dust.js | in page | 43,289 | 0.023 | 4.35× slower | 17,328 |
-| Handlebars | in page | 25,474 | 0.039 | 7.40× slower | 18,765 |
-| Lodash template | in page | 23,866 | 0.042 | 7.90× slower | 17,308 |
-| Mustache | in page | 22,519 | 0.044 | 8.37× slower | 18,837 |
-| Teddy (tree walk) | in page | 21,607 | 0.046 | 8.72× slower | 17,397 |
-| art-template | in page | 14,851 | 0.067 | 12.69× slower | 17,308 |
-| Nunjucks | in page | 14,641 | 0.068 | 12.87× slower | 17,308 |
-| EJS | in page | 9,360 | 0.107 | 20.14× slower | 17,308 |
-| LiquidJS | in page | 1,327 | 0.754 | 142.03× slower | 17,308 |
+| Teddy (emitted js) | ahead of time | 189,128 | 5.3e-3 | same | 17,397 |
+| Pug | ahead of time | 136,325 | 7.3e-3 | 1.39× slower | 11,824 |
+| Marko | ahead of time | 116,975 | 8.5e-3 | 1.62× slower | 11,438 |
+| Eta | in page | 114,667 | 8.7e-3 | 1.65× slower | 17,067 |
+| Squirrelly | in page | 114,486 | 8.7e-3 | 1.65× slower | 17,067 |
+| doT | in page | 80,573 | 0.012 | 2.35× slower | 17,364 |
+| Dust.js | in page | 43,147 | 0.023 | 4.38× slower | 17,328 |
+| Handlebars | in page | 25,827 | 0.039 | 7.32× slower | 18,765 |
+| Lodash template | in page | 24,112 | 0.041 | 7.84× slower | 17,308 |
+| Mustache | in page | 22,943 | 0.044 | 8.24× slower | 18,837 |
+| Teddy (tree walk) | in page | 21,819 | 0.046 | 8.67× slower | 17,397 |
+| art-template | in page | 15,152 | 0.066 | 12.48× slower | 17,308 |
+| Nunjucks | in page | 14,828 | 0.067 | 12.75× slower | 17,308 |
+| EJS | in page | 9,456 | 0.106 | 20.00× slower | 17,308 |
+| LiquidJS | in page | 1,331 | 0.751 | 142.06× slower | 17,308 |
 | PHP (node-php-runner) | — | — | — | cannot run client-side | — |
 
 Engines with nothing a browser can run:
@@ -533,18 +533,18 @@ The same scenarios in a browser, timing the compile and one render together, wit
 
 | Engine | Renders/sec | Mean ms | vs Teddy | Output bytes |
 | --- | --: | --: | --- | --: |
-| doT | 112,653 | 8.9e-3 | 15.31× faster | 1,275 |
-| EJS | 43,212 | 0.023 | 5.87× faster | 1,258 |
-| Eta | 40,932 | 0.024 | 5.56× faster | 1,258 |
-| Lodash template | 33,394 | 0.030 | 4.54× faster | 1,258 |
-| Squirrelly | 28,998 | 0.034 | 3.94× faster | 1,258 |
-| art-template | 17,454 | 0.057 | 2.37× faster | 1,259 |
-| Mustache | 17,278 | 0.058 | 2.35× faster | 1,278 |
-| LiquidJS | 10,823 | 0.092 | 1.47× faster | 1,258 |
-| Nunjucks | 9,299 | 0.108 | 1.26× faster | 1,258 |
-| Teddy | 7,358 | 0.136 | same | 1,258 |
-| Handlebars | 5,305 | 0.188 | 1.39× slower | 1,258 |
-| Dust.js | 4,089 | 0.245 | 1.80× slower | 1,258 |
+| doT | 114,677 | 8.7e-3 | 15.88× faster | 1,275 |
+| EJS | 43,165 | 0.023 | 5.98× faster | 1,258 |
+| Eta | 40,560 | 0.025 | 5.62× faster | 1,258 |
+| Lodash template | 33,519 | 0.030 | 4.64× faster | 1,258 |
+| Squirrelly | 29,426 | 0.034 | 4.07× faster | 1,258 |
+| Mustache | 17,536 | 0.057 | 2.43× faster | 1,278 |
+| art-template | 17,385 | 0.058 | 2.41× faster | 1,259 |
+| LiquidJS | 10,923 | 0.092 | 1.51× faster | 1,258 |
+| Nunjucks | 9,337 | 0.107 | 1.29× faster | 1,258 |
+| Teddy | 7,221 | 0.138 | same | 1,258 |
+| Handlebars | 5,343 | 0.187 | 1.35× slower | 1,258 |
+| Dust.js | 4,087 | 0.245 | 1.77× slower | 1,258 |
 | Pug | — | — | compiles ahead of time | — |
 | Marko | — | — | compiles ahead of time | — |
 | PHP (node-php-runner) | — | — | cannot run client-side | — |
@@ -555,18 +555,18 @@ The same scenarios in a browser, timing the compile and one render together, wit
 
 | Engine | Renders/sec | Mean ms | vs Teddy | Output bytes |
 | --- | --: | --: | --- | --: |
-| doT | 164,844 | 6.1e-3 | 40.56× faster | 492 |
-| EJS | 63,044 | 0.016 | 15.51× faster | 492 |
-| Eta | 50,943 | 0.020 | 12.53× faster | 478 |
-| Lodash template | 47,171 | 0.021 | 11.61× faster | 492 |
-| Squirrelly | 32,199 | 0.031 | 7.92× faster | 478 |
-| art-template | 24,644 | 0.041 | 6.06× faster | 492 |
-| Mustache | 16,916 | 0.059 | 4.16× faster | 454 |
-| LiquidJS | 15,270 | 0.065 | 3.76× faster | 492 |
-| Nunjucks | 9,889 | 0.101 | 2.43× faster | 492 |
-| Handlebars | 5,225 | 0.191 | 1.29× faster | 453 |
-| Dust.js | 4,288 | 0.233 | 1.05× faster | 516 |
-| Teddy | 4,064 | 0.246 | same | 516 |
+| doT | 168,096 | 5.9e-3 | 42.29× faster | 492 |
+| EJS | 60,295 | 0.017 | 15.17× faster | 492 |
+| Eta | 51,778 | 0.019 | 13.03× faster | 478 |
+| Lodash template | 48,809 | 0.020 | 12.28× faster | 492 |
+| Squirrelly | 31,177 | 0.032 | 7.84× faster | 478 |
+| art-template | 25,331 | 0.039 | 6.37× faster | 492 |
+| Mustache | 17,143 | 0.058 | 4.31× faster | 454 |
+| LiquidJS | 15,657 | 0.064 | 3.94× faster | 492 |
+| Nunjucks | 10,213 | 0.098 | 2.57× faster | 492 |
+| Handlebars | 5,231 | 0.191 | 1.32× faster | 453 |
+| Dust.js | 4,271 | 0.234 | 1.07× faster | 516 |
+| Teddy | 3,975 | 0.252 | same | 516 |
 | Pug | — | — | compiles ahead of time | — |
 | Marko | — | — | compiles ahead of time | — |
 | PHP (node-php-runner) | — | — | cannot run client-side | — |
@@ -577,18 +577,18 @@ The same scenarios in a browser, timing the compile and one render together, wit
 
 | Engine | Renders/sec | Mean ms | vs Teddy | Output bytes |
 | --- | --: | --: | --- | --: |
-| doT | 90,773 | 0.011 | 15.23× faster | 11,627 |
-| Eta | 47,554 | 0.021 | 7.98× faster | 11,425 |
-| art-template | 32,898 | 0.030 | 5.52× faster | 11,627 |
-| Squirrelly | 31,717 | 0.032 | 5.32× faster | 11,425 |
-| Lodash template | 26,863 | 0.037 | 4.51× faster | 11,627 |
-| EJS | 19,776 | 0.051 | 3.32× faster | 11,627 |
-| Mustache | 17,472 | 0.057 | 2.93× faster | 10,121 |
-| Nunjucks | 10,108 | 0.099 | 1.70× faster | 11,627 |
-| Handlebars | 8,604 | 0.116 | 1.44× faster | 10,121 |
-| Teddy | 5,961 | 0.168 | same | 11,795 |
-| Dust.js | 5,571 | 0.180 | 1.07× slower | 11,627 |
-| LiquidJS | 4,337 | 0.231 | 1.37× slower | 11,627 |
+| doT | 90,600 | 0.011 | 15.80× faster | 11,627 |
+| Eta | 49,946 | 0.020 | 8.71× faster | 11,425 |
+| art-template | 33,380 | 0.030 | 5.82× faster | 11,627 |
+| Squirrelly | 32,050 | 0.031 | 5.59× faster | 11,425 |
+| Lodash template | 27,031 | 0.037 | 4.71× faster | 11,627 |
+| EJS | 19,796 | 0.051 | 3.45× faster | 11,627 |
+| Mustache | 17,872 | 0.056 | 3.12× faster | 10,121 |
+| Nunjucks | 10,126 | 0.099 | 1.77× faster | 11,627 |
+| Handlebars | 8,723 | 0.115 | 1.52× faster | 10,121 |
+| Teddy | 5,733 | 0.174 | same | 11,795 |
+| Dust.js | 5,532 | 0.181 | 1.04× slower | 11,627 |
+| LiquidJS | 4,273 | 0.234 | 1.34× slower | 11,627 |
 | Pug | — | — | compiles ahead of time | — |
 | Marko | — | — | compiles ahead of time | — |
 | PHP (node-php-runner) | — | — | cannot run client-side | — |
@@ -599,18 +599,18 @@ The same scenarios in a browser, timing the compile and one render together, wit
 
 | Engine | Renders/sec | Mean ms | vs Teddy | Output bytes |
 | --- | --: | --: | --- | --: |
-| Eta | 8,216 | 0.122 | 4.27× faster | 237,757 |
-| art-template | 7,484 | 0.134 | 3.89× faster | 238,758 |
-| Squirrelly | 6,421 | 0.156 | 3.34× faster | 237,757 |
+| Eta | 8,533 | 0.117 | 4.44× faster | 237,757 |
+| art-template | 6,730 | 0.149 | 3.50× faster | 238,758 |
+| Squirrelly | 6,548 | 0.153 | 3.40× faster | 237,757 |
 | doT | 4,652 | 0.215 | 2.42× faster | 238,758 |
-| Handlebars | 2,753 | 0.363 | 1.43× faster | 233,753 |
-| Lodash template | 2,279 | 0.439 | 1.19× faster | 238,758 |
-| Dust.js | 2,082 | 0.480 | 1.08× faster | 238,758 |
-| Mustache | 2,034 | 0.492 | 1.06× faster | 233,753 |
-| Teddy | 1,922 | 0.520 | same | 238,758 |
-| Nunjucks | 1,907 | 0.524 | 1.01× slower | 238,758 |
-| EJS | 970 | 1.03 | 1.98× slower | 238,758 |
-| LiquidJS | 275 | 3.63 | 6.99× slower | 238,758 |
+| Handlebars | 2,655 | 0.377 | 1.38× faster | 233,753 |
+| Lodash template | 2,198 | 0.455 | 1.14× faster | 238,758 |
+| Dust.js | 2,138 | 0.468 | 1.11× faster | 238,758 |
+| Mustache | 2,020 | 0.495 | 1.05× faster | 233,753 |
+| Teddy | 1,924 | 0.520 | same | 238,758 |
+| Nunjucks | 1,902 | 0.526 | 1.01× slower | 238,758 |
+| EJS | 957 | 1.04 | 2.01× slower | 238,758 |
+| LiquidJS | 250 | 4.00 | 7.69× slower | 238,758 |
 | Pug | — | — | compiles ahead of time | — |
 | Marko | — | — | compiles ahead of time | — |
 | PHP (node-php-runner) | — | — | cannot run client-side | — |
@@ -621,18 +621,18 @@ a shell that pulls in a header and a footer once and a product partial 24 times.
 
 | Engine | Renders/sec | Mean ms | vs Teddy | Output bytes |
 | --- | --: | --: | --- | --: |
-| doT | 55,714 | 0.018 | 16.80× faster | 10,931 |
-| Eta | 46,252 | 0.022 | 13.95× faster | 10,672 |
-| Squirrelly | 33,793 | 0.030 | 10.19× faster | 10,672 |
-| Lodash template | 21,086 | 0.047 | 6.36× faster | 10,883 |
-| Mustache | 10,527 | 0.095 | 3.18× faster | 11,708 |
-| EJS | 8,623 | 0.116 | 2.60× faster | 10,883 |
-| art-template | 6,871 | 0.146 | 2.07× faster | 10,883 |
-| Dust.js | 6,843 | 0.146 | 2.06× faster | 10,883 |
-| Nunjucks | 4,803 | 0.208 | 1.45× faster | 10,883 |
-| Handlebars | 3,550 | 0.282 | 1.07× faster | 11,648 |
-| Teddy | 3,315 | 0.302 | same | 10,958 |
-| LiquidJS | 1,401 | 0.714 | 2.37× slower | 10,883 |
+| doT | 56,250 | 0.018 | 17.11× faster | 10,931 |
+| Eta | 46,466 | 0.022 | 14.13× faster | 10,672 |
+| Squirrelly | 34,435 | 0.029 | 10.47× faster | 10,672 |
+| Lodash template | 21,648 | 0.046 | 6.58× faster | 10,883 |
+| Mustache | 10,666 | 0.094 | 3.24× faster | 11,708 |
+| EJS | 8,403 | 0.119 | 2.56× faster | 10,883 |
+| art-template | 6,924 | 0.144 | 2.11× faster | 10,883 |
+| Dust.js | 6,765 | 0.148 | 2.06× faster | 10,883 |
+| Nunjucks | 4,912 | 0.204 | 1.49× faster | 10,883 |
+| Handlebars | 3,511 | 0.285 | 1.07× faster | 11,648 |
+| Teddy | 3,288 | 0.304 | same | 10,958 |
+| LiquidJS | 1,410 | 0.709 | 2.33× slower | 10,883 |
 | Pug | — | — | compiles ahead of time | — |
 | Marko | — | — | compiles ahead of time | — |
 | PHP (node-php-runner) | — | — | cannot run client-side | — |
@@ -643,18 +643,18 @@ a complete document: head, header, banner, else-if chain, 24 products, a 25 row 
 
 | Engine | Renders/sec | Mean ms | vs Teddy | Output bytes |
 | --- | --: | --: | --- | --: |
-| doT | 34,480 | 0.029 | 33.21× faster | 17,364 |
-| Eta | 30,006 | 0.033 | 28.90× faster | 17,067 |
-| Squirrelly | 21,912 | 0.046 | 21.10× faster | 17,067 |
-| Lodash template | 15,420 | 0.065 | 14.85× faster | 17,308 |
-| EJS | 6,421 | 0.156 | 6.18× faster | 17,308 |
-| Mustache | 6,210 | 0.161 | 5.98× faster | 18,837 |
-| art-template | 4,890 | 0.205 | 4.71× faster | 17,308 |
-| Dust.js | 3,516 | 0.284 | 3.39× faster | 17,328 |
-| Nunjucks | 3,037 | 0.329 | 2.93× faster | 17,308 |
-| Handlebars | 1,949 | 0.513 | 1.88× faster | 18,765 |
-| LiquidJS | 1,135 | 0.881 | 1.09× faster | 17,308 |
-| Teddy | 1,038 | 0.963 | same | 17,397 |
+| doT | 34,379 | 0.029 | 31.73× faster | 17,364 |
+| Eta | 29,943 | 0.033 | 27.64× faster | 17,067 |
+| Squirrelly | 21,818 | 0.046 | 20.14× faster | 17,067 |
+| Lodash template | 15,603 | 0.064 | 14.40× faster | 17,308 |
+| Mustache | 6,528 | 0.153 | 6.03× faster | 18,837 |
+| EJS | 6,400 | 0.156 | 5.91× faster | 17,308 |
+| art-template | 5,005 | 0.200 | 4.62× faster | 17,308 |
+| Dust.js | 3,592 | 0.278 | 3.32× faster | 17,328 |
+| Nunjucks | 3,134 | 0.319 | 2.89× faster | 17,308 |
+| Handlebars | 1,970 | 0.508 | 1.82× faster | 18,765 |
+| LiquidJS | 1,175 | 0.851 | 1.08× faster | 17,308 |
+| Teddy | 1,083 | 0.923 | same | 17,397 |
 | Pug | — | — | compiles ahead of time | — |
 | Marko | — | — | compiles ahead of time | — |
 | PHP (node-php-runner) | — | — | cannot run client-side | — |

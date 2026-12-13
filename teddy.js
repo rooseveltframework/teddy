@@ -3,7 +3,7 @@
 import fs from 'fs' // node filesystem module
 import path from 'path' // node path module
 import { load as cheerioLoad } from 'cheerio/slim' // dom parser
-import { createCompiler, aboutTemplate, collectWarnings } from './compiler.js' // walks a template once so a render does not have to
+import { createCompiler, aboutTemplate, collectWarnings, VALID_VARIABLE } from './compiler.js' // walks a template once so a render does not have to
 import { canEmit, emit } from './codegen.js' // turns what the compiler worked out into javascript; browser builds swap this for a stub
 import { encode, decode, FORMAT } from './precompiled.js' // reads and writes the data a template compiled ahead of time carries
 
@@ -230,7 +230,7 @@ function parseVars (templateString, model) {
   for (let i = 0; i < vars.length; i++) {
     let match = vars[i]
     if (match === '') continue // empty {}
-    if (!/^(\d+|[a-zA-Z_$][a-zA-Z0-9_$|{}.-]*(\.[a-zA-Z_$][a-zA-Z0-9_$|{}.-]*)*)$/.test(match)) {
+    if (!VALID_VARIABLE.test(match)) {
       if (params.verbosity > 2) console.warn(`teddy.parseVars encountered a {variable} that could not be parsed: {${match}}`)
       continue // skip invalid variables
     }
