@@ -1,3 +1,8 @@
+## 2.3.7
+
+- Fixed some performance problems that unusual values in the model could cause, such as very long or deeply nested `{variable}` names.
+- Updated dependencies.
+
 ## 2.3.6
 
 - Fixed Teddy tags inside a `<title>`, such as `<title>{appTitle}<if pageTitle> — {pageTitle}</if></title>`, being written out as text on the server rather than run.

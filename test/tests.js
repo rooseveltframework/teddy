@@ -1591,6 +1591,53 @@ export default [
         message: 'should loop over a Map with its keys and values',
         run: async (teddy, template, model, assert, expected) => assert(teddy.render('<loop through="m" key="k" val="v"><i>{k}={v}</i></loop><loop through="m" val="v"><b>{v}</b></loop>', { m: new Map([['a', 1], ['b', 2]]) }), expected),
         expected: '<i>a=1</i><i>b=2</i><b>1</b><b>2</b>'
+      },
+      {
+        // a value from the model holding {variables} is compiled as a template of its own, so its brace pairs are checked against the pattern for a variable name. that pattern spelled out the dotted segments of a name as a group repeated after a run of characters that already took dots, which gave the regular expression engine two ways to take every dot. a name it turned down, such as a.a.a.a!, was then tried every way those choices combine, twice as long for each dot: about 60 characters held a render, and the whole node process with it, for seconds, and 40 dots took hours. the pattern now spells the name as the one run, which accepts exactly the same names in time proportional to the name
+        message: 'should turn down a long dotted name that is not a variable without stalling, when it comes from the model',
+        run: async (teddy, template, model, assert, expected) => {
+          const comment = '{a' + '.a'.repeat(40) + '!}'
+          const started = performance.now()
+          const rendered = teddy.render('<p>{comment}</p>', { comment })
+          assert(rendered === '<p>' + comment + '</p>' && performance.now() - started < 2000, expected)
+        },
+        expected: true
+      },
+      {
+        // the flags at the end of a variable name built from other variables, such as the |s in {a{b}|s}, were read with /(?:\|[pshd])*$/. that is tried from every position in the name in turn, so a name from the model holding a long run of |p before something that is not a flag took time in the square of its length: this one took about 18 seconds. they're now read backwards from the end, a pair at a time
+        message: 'should read the flags off a long variable name from the model without stalling',
+        run: async (teddy, template, model, assert, expected) => {
+          const started = performance.now()
+          const rendered = teddy.render('<p>{v}</p>', { v: '{a' + '|p'.repeat(200000) + '{b}x}', b: 'B' })
+          assert(typeof rendered === 'string' && performance.now() - started < 2000, expected)
+        },
+        expected: true
+      },
+      {
+        // each level of a variable name built from variables, as {a{b{c}}} is three deep, is compiled and rendered by a call of its own. a value from the model nesting thousands of them took time in the square of its length to compile and then ran the stack out rendering, so the render threw. a name nested more than 16 deep, far past anything a template needs, is now written as text, as any brace pair that is not a variable is
+        message: 'should write a variable name nested thousands deep in a value from the model as text rather than running out of stack',
+        run: async (teddy, template, model, assert, expected) => {
+          const v = '{a'.repeat(5000) + '}'.repeat(5000)
+          const started = performance.now()
+          const rendered = teddy.render('<p>{v}</p>', { v })
+          assert(rendered === '<p>' + v + '</p>' && performance.now() - started < 2000, expected)
+        },
+        expected: true
+      },
+      {
+        message: 'should still resolve a variable name built from variables a few levels deep',
+        run: async (teddy, template, model, assert, expected) => assert(teddy.render('<p>{a{b{c}}}</p>', { c: 'C', bC: 'B', aB: 'found' }), expected),
+        expected: '<p>found</p>'
+      },
+      {
+        // a raw value holding teddy tags is scanned for its tags before it's compiled, to see that it opens and closes its own. the scanner tried every < in turn, and each with no > after it was read to the end of the value before it was given up on, which took time in the square of the value's length: this one took about 22 seconds. nothing after the last > can be a tag, so the scan now stops there
+        message: 'should scan a raw value full of tags that never close without stalling',
+        run: async (teddy, template, model, assert, expected) => {
+          const started = performance.now()
+          const rendered = teddy.render('<p>{v|s}</p>', { v: '<if x>' + '<a'.repeat(200000) + '{y}', x: true, y: 'Y' })
+          assert(typeof rendered === 'string' && performance.now() - started < 2000, expected)
+        },
+        expected: true
       }
       // ,{
       //   message: '',
