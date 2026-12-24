@@ -10,7 +10,7 @@
     "highlight.js": "11.12.0",
     "roosevelt": "0.34.9",
     "teddy": "../",
-    "sass": "1.109.0",
+    "sass": "2.2.0",
     "webpack": "5.113.0"
   },
   "devDependencies": {
