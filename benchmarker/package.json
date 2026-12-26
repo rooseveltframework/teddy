@@ -15,7 +15,7 @@
     "lint-fix": "standard --fix"
   },
   "dependencies": {
-    "@marko/compiler": "5.44.1",
+    "@marko/compiler": "5.45.0",
     "art-template": "4.13.4",
     "dot": "1.1.3",
     "dustjs-linkedin": "3.0.1",
