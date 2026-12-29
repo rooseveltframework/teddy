@@ -41,7 +41,7 @@ To see what your changes did to teddy's speed, compare them against `main`:
 npm run benchmark:compare
 ```
 
-That measures teddy as it is in this checkout, uncommitted changes and all, and teddy at `main`, three times each, taking turns. It takes a few minutes. Nothing in this checkout is stashed, switched or rewritten: `main` is checked out into a temporary git worktree, built there, and removed afterwards. Other ways to call it:
+That measures teddy as it is in this checkout, uncommitted changes and all, and teddy at `main`, three times each, taking turns. It takes a few minutes. Nothing in this checkout is stashed, switched or rewritten: `main` is checked out into a temporary git worktree, built there, and removed afterward. Other ways to call it:
 
 ```bash
 npm run benchmark:compare -- 2.1.0              # this checkout against another branch, tag or commit

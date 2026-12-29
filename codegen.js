@@ -17,7 +17,7 @@ export function canEmit (nodes) {
     if (node.type === 'arm' && !canEmit(node.branch.arms[node.index].body)) return false
     if (node.nameNodes && !canEmit(node.nameNodes)) return false
     if (node.variants) {
-      // a one line if fills its variants in as renders call for them, so there may be none yet; a selection has both of its from the start
+      // a one line if fills its variants in as renders call for them, so there may be none yet; a selection and an <inline> have both of theirs from the start
       for (const variant of node.variants) if (variant && !canEmit(variant)) return false
     }
     if (node.bindings) {
@@ -120,7 +120,7 @@ function walk (nodes, state, out) {
         js += `${out} += r.raw(${nodeRef(node, state)}, ${state.model})\n`
         break
       case 'inline':
-        js += `${out} += r.inline(${nodeRef(node, state)}, ${state.model})\n`
+        js += `${out} += r.inline(${nodeRef(node, state)}, ${state.model}, s)\n`
         break
       case 'computedVar':
         js += emitComputedVar(node, state, out)
@@ -184,8 +184,8 @@ function emitVar (node, state, out) {
   // a variable carrying no flags at all, holding a plain string with nothing special in it, is most of what a page writes, and that case is answered in one call: no flags to consult, no object to carry the answer, and no second question about whether the answer is finished
   //
   // everything else is one call too. it sits in the false half of a conditional, so the model it is handed is only reached for when that half is taken, which is what lets a loop body avoid building one at all
-  const plain = !node.flags.noparse && !node.flags.raw && !node.flags.hide && !node.flags.display
-  const slow = `r.slow(r.flags[${flags}], ${value.checked}, ${node.raw}, ${JSON.stringify(node.source)}, ${state.model}, s, ${!!node.dollar})`
+  const plain = !node.flags.noparse && !node.flags.raw && !node.flags.template && !node.flags.hide && !node.flags.display
+  const slow = `r.slow(r.flags[${flags}], ${value.checked}, ${node.raw}, ${state.model}, s, ${!!node.dollar})`
   if (plain) {
     const quick = `q${state.uid++}`
     js += `const ${quick} = r.quick(${value.expr})\n`
@@ -274,9 +274,9 @@ function emitChain (nodes, start, state, out) {
 
 // which arm of a chain applies, worked out arm by arm so a later arm's conditions are not looked up once an earlier one has matched
 //
-// each condition's value is read here, inline, rather than inside the shared reduction. that is what stops a dotted name being split apart again on every render. the reduction itself is still teddy's own, handed the values it would otherwise have looked up for itself what one arm of a chain needs read before it can be tested, and the test itself
+// each condition's value is read here, inline, rather than inside the shared reduction. that is what stops a dotted name from being split apart again on every render. the reduction itself is still teddy's own, handed the values it would otherwise have looked up for itself what one arm of a chain needs read before it can be tested, and the test itself
 //
-// an arm's conditions are looked up here, inline, rather than inside the shared reduction, which is what stops a dotted name being split apart again on every render
+// an arm's conditions are looked up here, inline, rather than inside the shared reduction, which is what stops a dotted name from being split apart again on every render
 function armTest (branch, id, index, state) {
   const arm = branch.arms[index]
   if (arm.attribs.some(([name]) => name.includes('{'))) {

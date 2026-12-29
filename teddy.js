@@ -3,7 +3,7 @@
 import fs from 'fs' // node filesystem module
 import path from 'path' // node path module
 import { load as cheerioLoad } from 'cheerio/slim' // dom parser
-import { createCompiler, aboutTemplate, collectWarnings, VALID_VARIABLE } from './compiler.js' // walks a template once so a render does not have to
+import { createCompiler, aboutTemplate, collectWarnings, VALID_VARIABLE, NOTEDDY_PLACEHOLDER } from './compiler.js' // walks a template once so a render does not have to
 import { canEmit, emit } from './codegen.js' // turns what the compiler worked out into javascript; browser builds swap this for a stub
 import { encode, decode, FORMAT } from './precompiled.js' // reads and writes the data a template compiled ahead of time carries
 
@@ -211,7 +211,9 @@ function evaluateCondition (condition, model, values, index) {
     const val = condition.slice(equals + 1)
     const lookup = values ? values[index] : getOrSetObjectByDotNotation(model, cond)
     // the == is necessary because teddy does type-insensitive equality checks
-    if (lookup == val) return !not // eslint-disable-line
+    //
+    // an <arg> holds markup rather than text, so a value that was passed through one is looked up here as it was escaped for the page
+    if (lookup == val || (typeof lookup === 'string' && lookup === escapeEntities(val, true))) return !not // eslint-disable-line
     else return not // false
   } else { // it's a presence check
     not = typeof condition === 'string' ? !!condition.startsWith('not:') : false // true if "not:" is present
@@ -245,9 +247,7 @@ function parseVars (templateString, model) {
         if (params.verbosity > 2) console.warn(`teddy.parseVars encountered a {variable} that could not be parsed: {${originalMatch}}`)
       }
     }
-    const resolved = resolveVariable(match, model)
-    if (!resolved) continue // the variable resolves to nothing that should be written, so it is left in the markup verbatim
-    const { name, text, skipTemplateLiteralReplacement } = resolved
+    const { name, text, skipTemplateLiteralReplacement } = resolveVariable(match, model)
     try {
       if (!skipTemplateLiteralReplacement) templateString = templateString.replace(varPattern(`\${${name}}`, true), () => text)
       templateString = templateString.replace(varPattern(`{${name}}`, true), () => text)
@@ -262,27 +262,27 @@ function parseVars (templateString, model) {
 //
 // this is shared by the interpreter above and by the compiler, which walks a template once and keeps a slot for every variable rather than rescanning the markup for it. the rules it implements are not obvious: a value of false or null resolves to the variable's own text, 0 writes as "0" when escaped but resolves to its own text when raw, an object writes as [Object] when escaped and as its own toString when raw, and |h blanks all of them. having one implementation of that is the only way the two paths can be relied on to agree
 //
-// returns null when nothing should be substituted, or { name, text, skipTemplateLiteralReplacement } where name is the variable without its flags and text is what to write
+// returns { name, text, skipTemplateLiteralReplacement } where name is the variable as written and text is what to write
 function resolveVariable (match, model) {
   const flags = variableFlags(match)
-  return formatVariable(flags, getOrSetObjectByDotNotation(model, flags.name), model)
+  return formatVariable(flags, getOrSetObjectByDotNotation(model, flags.name))
 }
 
 // which flags a {variable} carries and what its name is without them, worked out from the name alone. this is the same for every render of a template, so a compiled template settles it once rather than reading the last x characters of the name on every render
+//
+// raw is markup that is read for teddy code of its own, noparse is markup that is written as it is, and template is text that is read for {variables} of its own. a variable with none of those is text written as it is, which is also all that a |p with no |s asks for
 function variableFlags (match) {
   const lastSixChars = match.slice(-6)
   const flagCount = lastSixChars.split('|').length - 1
-  const noparse = lastSixChars.includes('|p')
-  const raw = !noparse && lastSixChars.includes('|s')
-  const hide = lastSixChars.includes('|h')
-  const display = lastSixChars.includes('|d')
+  const has = flag => lastSixChars.includes(flag)
   return {
     match,
-    name: noparse || raw || hide || display ? match.substring(0, match.length - flagCount * 2) : match,
-    noparse,
-    raw,
-    hide,
-    display
+    name: has('|s') || has('|p') || has('|t') || has('|h') || has('|d') ? match.substring(0, match.length - flagCount * 2) : match,
+    raw: has('|s') && !has('|p'),
+    noparse: has('|s') && has('|p'),
+    template: has('|t') && !has('|s') && !has('|p'),
+    hide: has('|h'),
+    display: has('|d')
   }
 }
 
@@ -296,45 +296,41 @@ function holdOut (content) {
 //
 // the rules here are not obvious: a value of false or null resolves to the variable's own text, 0 writes as "0" when escaped but resolves to its own text when raw, an object writes as [Object] when escaped and as its own toString when raw, and |h blanks all of them. this is the one place they are implemented, so every caller agrees about them
 //
-// returns null when nothing should be substituted, or { name, text, skipTemplateLiteralReplacement } where name is the variable as written and text is what to write
-function formatVariable (flags, value, model) {
-  const { match, noparse, raw, hide, display } = flags
+// returns { name, text, skipTemplateLiteralReplacement } where name is the variable as written and text is what to write
+function formatVariable (flags, value) {
+  const { match, raw, noparse, template, hide, display } = flags
   let parsed = value
   // a function's text is its source code, which is not something a page should ever be handed, so it writes as [Function] the way an object writes as [Object]. a symbol cannot be joined onto a string at all, so it's written as its description
   if (typeof parsed === 'function') parsed = '[Function]'
   else if (typeof parsed === 'symbol') parsed = String(parsed)
 
-  if (noparse) {
-    if (!parsed && !display && (params.emptyVarBehavior === 'hide' || hide)) parsed = '' // display empty string instead of the variable text verbatim if this setting is set
-    if (typeof parsed === 'string' && parsed.startsWith('{') && parsed.includes('|d')) parsed = parsed.replace('|d', '')
-    if (!parsed && parsed !== '') return null
-    // |p only stops the value being parsed: it is still escaped unless |s says otherwise too. the flags are read from the variable as written, which a precompiled template keeps, rather than from a flag of their own a template precompiled before this would not carry
-    if (typeof parsed === 'string' && !match.slice(-6).includes('|s')) parsed = escapeEntities(parsed)
-    const id = holdOut(parsed)
-    return { name: match, text: `<noteddy id="${id}"></noteddy>`, skipTemplateLiteralReplacement: false }
-  }
+  if (!parsed && !display && (params.emptyVarBehavior === 'hide' || hide)) parsed = '' // display empty string instead of the variable text verbatim if this setting is set
+  else if (parsed === 0 && !raw && !noparse) parsed = '0'
+  // there is nothing to write, so the variable stays in the markup as its own text, without the |d that asked for it
+  if (!parsed && parsed !== '') return { name: match, text: `{${match.replace('|d', '')}}`, skipTemplateLiteralReplacement: true }
 
-  let skipTemplateLiteralReplacement = false
-  if (raw) {
-    if (!parsed && !display && (params.emptyVarBehavior === 'hide' || hide)) parsed = '' // display empty string instead of the variable text verbatim if this setting is set
-    else if (!parsed && parsed !== '') {
-      skipTemplateLiteralReplacement = true
-      parsed = `{${match}}`
-    }
-  } else {
-    if (!parsed && !display && (params.emptyVarBehavior === 'hide' || hide)) parsed = '' // display empty string instead of the variable text verbatim if this setting is set
-    else if (parsed || parsed === '') parsed = withoutRawFlags(escapeEntities(parsed))
-    else if (parsed === 0) parsed = '0'
-    else {
-      skipTemplateLiteralReplacement = true
-      parsed = `{${match}}`
-    }
-  }
-  if (typeof parsed === 'string' && parsed.startsWith('{') && parsed.includes('|d')) parsed = parsed.replace('|d', '')
-  return { name: match, text: parsed, skipTemplateLiteralReplacement }
+  let text = parsed
+  if (noparse) text = `<noteddy id="${holdOut(parsed)}"></noteddy>`
+  else if (template) text = withoutRawFlags(escapeEntities(parsed))
+  else if (!raw) text = escapeEntities(parsed, true)
+  return { name: match, text, skipTemplateLiteralReplacement: false }
 }
 
-// an escaped value is still parsed for {variables} of its own, but what it holds came from the model, and nothing in the model gets to decide that something is written unescaped: a {variable|s} inside it is written escaped like the value around it
+// a value that is only text can still be read again further on: a page handed to its layout as an argument is, and so is anything else passed on through a |s variable. a { in the value would be taken for the start of a {variable} by then, so its braces are swapped for characters set aside for a program's own use, and swapped back once the render is finished
+//
+// hardly any page has a value with a brace in it, and going over a finished page costs about as much as rendering it, so a render keeps note of whether it has any to swap back
+const heldBraces = { '{': '\ufdd0', '}': '\ufdd1' }
+let bracesHeld = false
+function holdBraces (text) {
+  if (typeof text !== 'string' || !/[{}]/.test(text)) return text
+  bracesHeld = true
+  return text.replace(/[{}]/g, brace => heldBraces[brace])
+}
+function restoreBraces (text) {
+  return text.replace(/[\ufdd0\ufdd1]/g, held => held === heldBraces['{'] ? '{' : '}')
+}
+
+// a |t value is parsed for {variables} of its own, but what it holds came from the model, and nothing in the model gets to decide that something is written unescaped: a {variable|s} inside it is written escaped like the value around it
 //
 // each {variable} is taken whole, braces inside it and all, so that one built from another, such as {a{b}|s}, loses its |s too. a { that is never closed is not a variable, though one opened after it can be. text outside the braces is the value's own and is left as it is
 //
@@ -381,12 +377,13 @@ const escapeHtmlEntities = {
   '"': '&#34;',
   "'": '&#39;'
 }
-// the same replacements again, indexed by character code, so that finding one costs no comparisons and builds no single character string to compare against
+// the same replacements again, and the ones for braces, indexed by character code, so that finding one costs no comparisons and builds no single character string to compare against
 const escapeHtmlEntitiesByCode = []
-for (const character of Object.keys(escapeHtmlEntities)) escapeHtmlEntitiesByCode[character.charCodeAt(0)] = escapeHtmlEntities[character]
+for (const [character, replacement] of Object.entries({ ...escapeHtmlEntities, ...heldBraces })) escapeHtmlEntitiesByCode[character.charCodeAt(0)] = replacement
 
 const needsEscaping = /[&<>"']/g // most values have nothing in them that needs escaping, and one scan settles that
-function escapeEntities (value) {
+const needsEscapingOrHolding = /[&<>"'{}]/g // the braces of a value that is only text are held in the same scan: see holdBraces
+function escapeEntities (value, holdingBraces = false) {
   if (typeof value === 'object') { // cannot escape on this value
     if (!value) return false // it is falsy to return false
     else if (Array.isArray(value)) {
@@ -400,19 +397,28 @@ function escapeEntities (value) {
   else if (typeof value !== 'string') value = String(value) // a bigint or a symbol, which the scan below cannot read until it is a string
 
   // the regular expression engine finds the entities, which it does far faster than stepping through the value in javascript, and the stretches between them are copied a piece at a time rather than a character at a time. one pass over the value either way, and a value with nothing to escape is returned as it came in
-  needsEscaping.lastIndex = 0
-  let match = needsEscaping.exec(value)
+  const pattern = holdingBraces ? needsEscapingOrHolding : needsEscaping
+  pattern.lastIndex = 0
+  let match = pattern.exec(value)
   if (match === null) return value
 
   let escaped = ''
   let copiedTo = 0
   do {
-    escaped += value.slice(copiedTo, match.index) + escapeHtmlEntitiesByCode[value.charCodeAt(match.index)]
+    const code = value.charCodeAt(match.index)
+    if (code === 123 || code === 125) bracesHeld = true // { and }
+    escaped += value.slice(copiedTo, match.index) + escapeHtmlEntitiesByCode[code]
     copiedTo = match.index + 1
-    match = needsEscaping.exec(value)
+    match = pattern.exec(value)
   } while (match !== null)
 
   return escaped + value.slice(copiedTo)
+}
+
+// turns the entities a page is given for sensitive characters back into the characters, for text that teddy itself is going to read or compare. &quot; and &apos; are how a template is likely to have written them
+const unescapedEntities = { ...Object.fromEntries(Object.entries(escapeHtmlEntities).map(([character, entity]) => [entity, character])), '&quot;': '"', '&apos;': "'" }
+function unescapeEntities (text) {
+  return text.replace(/&(?:amp|lt|gt|quot|apos|#34|#39);/g, entity => unescapedEntities[entity])
 }
 
 // match strings by a custom delimiter
@@ -634,7 +640,10 @@ const compiler = createCompiler({
   formatVariable,
   withoutAnyRawFlag,
   holdOut,
+  holdBraces,
+  restoreBraces,
   escapeEntities,
+  unescapeEntities,
   conditionPath,
   evaluateConditional,
   loadTemplate: (template, options) => { // (for the templates others include, whose repeated attributes need renaming as the including template's had: see prepareTemplate)
@@ -753,7 +762,7 @@ function render (template, model, options, callback) {
   return rendered
 }
 
-// does some work with render options in place, and puts the settings back as they were afterwards
+// does some work with render options in place, and puts the settings back as they were afterward
 const RENDER_OPTIONS = { verbosity: setVerbosity, emptyVarBehavior: setEmptyVarBehavior, cache: setCacheTemplates }
 function withOptions (options, work) {
   if (!options) return work()
@@ -811,7 +820,7 @@ function renderTemplate (template, model) {
     model = {} // allow the template to render if an invalid model is supplied, but it will have an empty model
   }
 
-  // what the model says about the template root and caching applies to this render alone, and the settings are put back afterwards: a render that happens to come through express must not change how the next one, which may not, finds and caches its templates
+  // what the model says about the template root and caching applies to this render alone, and the settings are put back afterward: a render that happens to come through express must not change how the next one, which may not, finds and caches its templates
   //
   // a model that says nothing about either, which is nearly every render outside express, goes straight to rendering: saving and restoring the settings costs a render of a small template a fifth of its time
   if (!model.settings && typeof model.cache !== 'boolean') return renderPrepared(template, model)
@@ -862,20 +871,22 @@ function renderPrepared (template, model) {
   // render from what the compiler worked out about this template: emitted javascript where that was possible, and a walk of the node tree otherwise. neither reparses the markup
   const state = { values: [] }
   const outerHeldOut = heldOut
+  const outerBracesHeld = bracesHeld
   const outerDeps = activeDeps
   heldOut = []
+  bracesHeld = false
   // a dynamic <include> pulls its template in during the render, so what it pulls in is recorded against this entry too
   activeDeps = prepared.deps || null
   try {
     renderedTemplate = prepared.render ? prepared.render(model, state) : compiler.renderNodes(prepared.nodes, model, state)
 
-    // put back what was held out of the markup
-    for (const blockId in heldOut) {
-      renderedTemplate = renderedTemplate.replace(`<noteddy id="${blockId}"></noteddy>`, () => heldOut[blockId])
-      renderedTemplate = renderedTemplate.replace(`<noteddy id="${blockId}" pre="true"></noteddy>`, () => heldOut[blockId])
-    }
+    // put back what was held out of the markup. a block can hold others that were held out before it, as a page written into its layout with |s|p does, so what goes back in is gone over too
+    const putBack = (markup, before) => String(markup).replace(NOTEDDY_PLACEHOLDER, (placeholder, id) => id < before ? putBack(heldOut[id], id) : placeholder)
+    if (heldOut.length > 0) renderedTemplate = putBack(renderedTemplate, heldOut.length)
+    if (bracesHeld) renderedTemplate = restoreBraces(renderedTemplate)
   } finally {
     heldOut = outerHeldOut
+    bracesHeld = outerBracesHeld
     activeDeps = outerDeps
   }
 

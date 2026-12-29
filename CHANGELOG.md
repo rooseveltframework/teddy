@@ -1,3 +1,18 @@
+## 3.0.0
+
+- Breaking: Changed `{variables}` to write their values as they are. A `{variable}` inside a value used to be filled in, so a comment of `Hi {apiKey}` wrote the model's `apiKey` into the page unless you remembered to write it with `|p`. Text that a user typed no longer needs `|p`, though it's still accepted.
+  - If your model has a value that's meant to be filled in, such as a page title of `{pageName} | {siteName}`, write it with the new `|t` flag, as `{pageTitle|t}`, or move that text into your template.
+  - Values written with `|s` still run any Teddy tags and `{variables}` in them. Use `|s|p` for HTML made out of something a user typed.
+- Breaking: Bumped the precompiled format to `5`, so templates precompiled with an earlier version must be precompiled again.
+- Added support for lists in `selected-value` and `checked-value`. `<div checked-value="{favorites}">` checks every checkbox whose value is in the model's `favorites`.
+- Added support for other attributes on `<inline>` tags, such as `<inline js="inlineScript" nonce="{nonce}"></inline>`.
+- Improved the performance of pages that write many values with `|p`. A page with 1000 comments on it now renders about 70 times as fast.
+- Fixed conditions, `selected-value`, `checked-value`, and names built from a variable not matching values that have `&`, `<`, `>`, or quotes in them, such as `<if author="{username}">` when both are `O'Brien`.
+- Fixed only the first `selected-value` or `checked-value` on an element being used when more than one of them came from the model.
+- Fixed a value written with `|p` showing up as `<noteddy id="0"></noteddy>` when it was passed to another template as an `<arg>` and written there without `|s`.
+- Fixed `<pre>` and `<noteddy>` blocks disappearing from a page that a layout writes with `|s|p`, or writes more than once.
+- Updated dependencies.
+
 ## 2.3.7
 
 - Fixed some performance problems that unusual values in the model could cause, such as very long or deeply nested `{variable}` names.
@@ -67,7 +82,7 @@
 - Improved client-side rendering performance. Precompiled templates now render about 1.5× as fast, and cached templates up to a quarter faster.
 - Altered warnings to now name the template they're about. Warnings that only printed at a higher verbosity are worded to say what was removed.
 - Altered `npm run benchmark` to rebuild teddy if its build is older than its source, rather than only if it's missing, so a run never measures a build left over from another branch.
-- Fixed `{varName|p}` writing its value unescaped. `|p` is meant only to stop the value being parsed, so it's now escaped like any other variable. Combine it with `|s` (`{varName|s|p}`) to write a value unescaped and unparsed.
+- Fixed `{varName|p}` writing its value unescaped. `|p` is meant only to stop the value from being parsed, so it's now escaped like any other variable. Combine it with `|s` (`{varName|s|p}`) to write a value unescaped and unparsed.
 - Fixed `teddy.render` adding a `_noTeddyBlocks` property to the model it was given, which threw on a frozen model. A render now keeps what it holds out of the markup to itself.
 - Fixed an element in an included template keeping only the first of its one-line ifs: an element can carry several, but in a template brought in by `<include>`, the ones after the first were dropped.
 - Fixed `selected-value` and `checked-value` never matching a value written with the `|p` flag, on either side, such as `<option value="{choice|p}">`.
@@ -125,7 +140,7 @@
 
 - Breaking: Removed support for non-well formed templates. A template, and any markup arriving through the model, now has to be complete on its own.
   - Related: `{variable|s}` will no longer repair malformed markup that arrived through the model. Teddy handed its own output back to an HTML parser on every pass, which silently closed unclosed tags and reordered crossed ones along the way, so a model value of `<p>unclosed` came out as `<p>unclosed</p>`. It now comes out as given, which is what the `|s` flag says it does. Well formed markup is unaffected. If you were relying on Teddy to tidy markup coming out of your model, it will no longer do that for you.
-- Breaking: Removed `teddy.setMaxPasses()` and the `maxPasses` param. Teddy no longer makes passes over a template, so there was nothing left for it to limit. A template that includes itself is now reported as that, naming the templates leading round the loop, rather than as having run out of passes.
+- Breaking: Removed `teddy.setMaxPasses()` and the `maxPasses` param. Teddy no longer makes passes over a template, so there was nothing left for it to limit. A template that includes itself is now reported as that, naming the templates leading around the loop, rather than as having run out of passes.
 - Fixed a `{variable}` naming one of two model keys that differ only in case resolving to whichever of them came last, which depended on the order the keys happened to be in rather than on anything in the template. An exact match now wins. Lookups are otherwise unchanged and remain case insensitive: `{Something}` still finds `something`, and only a model holding both `Something` and `something` is affected.
 - Fixed a value set into the model during a render — an `<include>` `<arg>`, or a `<loop>` `key` or `val` — leaving behind an existing key that differed from it only in case, so that which of the two a later lookup found depended on the order the keys were in. The one being set now wins. This was most visible in the browser, where attribute names are lowercased and a model key of `escapeTest` would sit next to an `<arg escapeTest>` that had become `escapetest`.
 - Fixed `{a{b}|s}`, a variable whose name is built from another variable and which also carries a flag, rendering its value twice with a `|` between the copies. The name was being handed to the regular expression engine as written rather than matched as text, so the `|` in the flag was read as alternation.

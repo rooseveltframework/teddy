@@ -1,14 +1,15 @@
 {
+  "description": "new releases are left alone for a few days so that a compromised package has time to be caught and pulled before it ever reaches a pull request here; security updates skip the wait and are raised as soon as they are found. github actions are pinned to commit digests, so a tag moved to other code cannot change what CI runs",
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:recommended",
     ":preserveSemverRanges",
     ":ignoreUnstable",
     ":respectLatest",
-    ":disableDependencyDashboard"
+    ":disableDependencyDashboard",
+    "helpers:pinGitHubActionDigests"
   ],
   "configMigration": true,
-  "description": "new releases are left alone for a few days so that a compromised package has time to be caught and pulled before it ever reaches a pull request here; security updates skip the wait and are raised as soon as they are found",
   "minimumReleaseAge": "5 days",
   "packageRules": [
     {

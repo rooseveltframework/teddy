@@ -57,7 +57,7 @@ const ARM_TAGS = new Set(['elseif', 'elseunless', 'else'])
 const TITLE_TAG_NAMES = [...STRUCTURAL, 'inline'].filter(name => name !== 'pre').join('|')
 const TITLE_TEDDY_TAG = new RegExp(`<\\/?(?:${TITLE_TAG_NAMES})(?=[\\s/>])`, 'i')
 const TITLE_NON_TEDDY_LT = new RegExp(`<(?!\\/?(?:${TITLE_TAG_NAMES})(?=[\\s/>]))`, 'gi')
-// stands in for a < in a title that is not a teddy tag while the title is parsed again, and is turned back into a < afterwards, so the title is written out as it was written in. it is a private use character, which no template has a reason to hold
+// stands in for a < in a title that is not a teddy tag while the title is parsed again, and is turned back into a < afterward, so the title is written out as it was written in. it is a private use character, which no template has a reason to hold
 const TITLE_LT_PLACEHOLDER = ''
 const TITLE_LT_PLACEHOLDERS = new RegExp(TITLE_LT_PLACEHOLDER, 'g')
 
@@ -81,10 +81,10 @@ export const VALID_VARIABLE = /^(?:\d+|[a-zA-Z_$][a-zA-Z0-9_$|{}.-]*)$/
 
 // the flags written at the end of a variable, such as the |s in {a{b}|s}
 //
-// read backwards from the end a pair at a time rather than with a regular expression: /(?:\|[pshd])*$/ is tried from every position in the name in turn, and a name holding a long run of |p before something that is not a flag, which a value from the model can be, took time proportional to the square of its length
+// read backward from the end a pair at a time rather than with a regular expression: /(?:\|[psthd])*$/ is tried from every position in the name in turn, and a name holding a long run of |p before something that is not a flag, which a value from the model can be, took time proportional to the square of its length
 function flagSuffix (name) {
   let start = name.length
-  while (start >= 2 && name[start - 2] === '|' && 'pshd'.includes(name[start - 1])) start -= 2
+  while (start >= 2 && name[start - 2] === '|' && 'psthd'.includes(name[start - 1])) start -= 2
   return name.slice(start)
 }
 
@@ -98,7 +98,7 @@ const LOOKS_LIKE_TEDDY = /\{|<\/?(?:if|unless|elseif|elseunless|else|loop|includ
 const HAS_TEDDY_TAGS = /<\/?(?:if|unless|elseif|elseunless|else|loop|include|arg|inline|noteddy|noparse)\b|\s(?:true|false|selected-value|checked-value)=|\sif-/i
 
 // teddy's marker for a block it has lifted out of the markup. one of these turns up inside a value whenever a rendered fragment is passed on through another variable, which is what a layout taking its page as an argument does, and it is not something to look at a second time
-const NOTEDDY_PLACEHOLDER = /<noteddy id="\d+"(?: pre="true")?><\/noteddy>/g
+export const NOTEDDY_PLACEHOLDER = /<noteddy id="(\d+)"(?: pre="true")?><\/noteddy>/g
 
 // elements that never carry a closing tag, so an unclosed one of these does not mean the markup is unfinished
 const VOID_ELEMENTS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr'])
@@ -134,8 +134,8 @@ const NEEDS_MODEL = Symbol('teddy: value needs a model')
 // how many opening tags of a one line if are worth writing out in full. two conditions on one element is four tags, which is already more than almost any element carries
 const MAX_EMITTED_VARIANTS = 4
 
-// what makes a plain value worth a second look: a character that has to be escaped, or the opening of a {variable} the value carries of its own
-const QUICK_VALUE_STOP = /[&<>"'{]/
+// what makes a plain value worth a second look: a character that has to be escaped, or a brace, which has to be held until the render is finished
+const QUICK_VALUE_STOP = /[&<>"'{}]/
 
 // values that came in through the model and have been compiled, kept against the value itself so a page rendering the same snippet over and over compiles it once
 //
@@ -147,7 +147,7 @@ const MAX_VALUE_TEMPLATE_CHARACTERS = 8000000
 // the bodies a dynamic <include> keeps, one per template its src has resolved to. only templates that exist are kept, so the names a model can make up do not grow this, but a template root holding a great many templates still must not
 const MAX_DYNAMIC_BODIES = 1000
 
-// a value may refer to another value, which may refer to another, and so on. a value that comes round again is a loop the model cannot resolve, and it is reported rather than chased
+// a value may refer to another value, which may refer to another, and so on. a value that comes around again is a loop the model cannot resolve, and it is reported rather than chased
 const MAX_VALUE_DEPTH = 1000
 
 export function createCompiler (deps) {
@@ -160,7 +160,10 @@ export function createCompiler (deps) {
     withoutAnyRawFlag,
     formatVariable,
     holdOut,
+    holdBraces,
+    restoreBraces,
     escapeEntities,
+    unescapeEntities,
     conditionPath,
     evaluateConditional,
     loadTemplate: load,
@@ -222,7 +225,6 @@ export function createCompiler (deps) {
     return {
       type,
       value: null,
-      source: null,
       stack: null,
       body: null,
       bodySource: null,
@@ -241,7 +243,7 @@ export function createCompiler (deps) {
       src: null,
       bindings: null,
       compiled: null,
-      valueSource: null,
+      valueSources: null,
       ownValue: null,
       name: null,
       css: null,
@@ -296,10 +298,10 @@ export function createCompiler (deps) {
 
   // resolves any {variables} written in a teddy element's attribute name or value against the model
   //
-  // |p and |s only say how a variable is written into the markup, and a |p variable is held out as a placeholder until the render finishes, so they are stripped before resolving a value that a teddy construct is about to read or compare
-  const withoutWritingFlags = text => text.includes('|') ? text.replace(/\|[ps](?=\||\})/g, '') : text
+  // what comes back is the text as the model has it, since a teddy construct is about to read it or compare it, rather than what would be written into the page: |p, |s, and |t only say how a variable is written, so they are stripped first, and what is escaped or held for the page is undone. text that ends up in the page after all has to be escaped there
+  const withoutWritingFlags = text => text.includes('|') ? text.replace(/\|[pst](?=\||\})/g, '') : text
   function resolveVars (text, model) {
-    return hasVars(text) && model ? parseVars(withoutWritingFlags(text), model) : text
+    return hasVars(text) && model ? restoreBraces(unescapeEntities(parseVars(withoutWritingFlags(text), model))) : text
   }
 
   // looks up a model path written in a teddy element's attribute, resolving any {variables} in the path first
@@ -550,9 +552,10 @@ export function createCompiler (deps) {
     return markup !== null ? markup : missingMarkup(src)
   }
 
-  function missingMarkup (src) {
+  // written is the src as it goes into the page, which one that came from the model has to be escaped for
+  function missingMarkup (src, written = src) {
     warn(params, `an <include> has a src set to a template that could not be found: ${src}`, 2)
-    return params.includeNotFoundBehavior === 'display' ? `Template "${src}" not found!` : ''
+    return params.includeNotFoundBehavior === 'display' ? `Template "${written}" not found!` : ''
   }
 
   function claimInclude (dom, el, slots, stack) {
@@ -646,19 +649,19 @@ export function createCompiler (deps) {
           continue
         }
 
-        for (const [name, valueSource] of readAttribs(el)) {
-          if (name !== attr || !valueSource) continue
-          const candidates = Array.from(dom(el).find(childSelector))
-          for (const child of candidates) {
-            if (browser) child.attribs = getAttribs(child)
-            const ownValue = child.attribs.value
-            // both sides have to be written out before the match can be settled here
-            if (!hasVars(valueSource) && !hasVars(ownValue)) {
-              if (ownValue === valueSource) dom(child).attr(marker, marker)
-              continue
-            }
-            claimSelectionCandidate(dom, child, slots, valueSource, ownValue, marker)
-          }
+        // the attribute can be written more than once, each naming another value to mark. one that is a {variable} on its own may be a list in the model, so the variable's name is kept beside it
+        const valueSources = []
+        for (const [name, source] of readAttribs(el)) {
+          if (name !== attr || !source) continue
+          const variable = source.slice(1, -1)
+          valueSources.push({ source: hasVars(source) ? source : unescapeEntities(source), list: source === `{${variable}}` && bracesPairUp(variable) ? variableFlags(variable).name : null })
+        }
+        for (const child of Array.from(dom(el).find(childSelector))) {
+          if (browser) child.attribs = getAttribs(child)
+          const ownValue = hasVars(child.attribs.value) ? child.attribs.value : unescapeEntities(child.attribs.value)
+          // a match between two values that are both written out is settled here, and one that waits on the model is left to the render
+          if (!hasVars(ownValue) && valueSources.some(({ source }) => source === ownValue)) dom(child).attr(marker, marker)
+          else if (hasVars(ownValue) || valueSources.some(({ source }) => hasVars(source))) claimSelectionCandidate(dom, child, slots, valueSources, ownValue, marker)
         }
 
         // the attribute has done its job, and the interpreter takes it off too
@@ -687,27 +690,20 @@ export function createCompiler (deps) {
   }
 
   // one candidate for a selected-value or checked-value whose value is not known yet: its opening tag is prepared both marked and unmarked, and the render writes whichever the model calls for
-  function claimSelectionCandidate (dom, el, slots, valueSource, ownValue, marker) {
+  function claimSelectionCandidate (dom, el, slots, valueSources, ownValue, marker) {
     const tagName = tagNameOf(el)
     const { openTag, closeTag } = splitTag(dom, el)
-
-    const plain = []
-    pushText(plain, openTag)
-
     const probe = cheerioLoad(openTag + closeTag, cheerioOptions)
     const target = probe(tagName)[0]
     if (!target) throw internalError(`a <${tagName}> could not be read back after being parsed on its own`)
     probe(target).attr(marker, marker)
     const rebuilt = probe(target).toString()
-    const marked = []
-    pushText(marked, closeTag && rebuilt.endsWith(closeTag) ? rebuilt.slice(0, rebuilt.length - closeTag.length) : rebuilt)
+    const markedTag = closeTag && rebuilt.endsWith(closeTag) ? rebuilt.slice(0, rebuilt.length - closeTag.length) : rebuilt
 
     const node = makeNode('selection')
-    node.valueSource = valueSource
+    node.valueSources = valueSources
     node.ownValue = ownValue
-    // a candidate carrying a one line if has it settled in either version of its opening tag, so each is compiled as markup rather than kept as text, which would write the if- attributes out as they are
-    const markedTag = closeTag && rebuilt.endsWith(closeTag) ? rebuilt.slice(0, rebuilt.length - closeTag.length) : rebuilt
-    node.variants = readAttribs(el).some(([name]) => name.startsWith('if-')) ? [compileOpeningTag(openTag, closeTag), compileOpeningTag(markedTag, closeTag)] : [plain, marked]
+    node.variants = [openTag, markedTag].map(tag => compileOpeningTag(tag, closeTag, readAttribs(el)))
     node.closeTag = closeTag
     node.bodySource = dom(el).html()
     node.stack = []
@@ -715,10 +711,17 @@ export function createCompiler (deps) {
     dom(el).replaceWith(tokenFor(slots.length - 1))
   }
 
-  // an opening tag compiled on its own, for a selection candidate: the element is compiled with nothing in it, and is marked to be written without its closing tag, since the selection writes the candidate's body and closing tag itself. a selection's versions are always walked rather than emitted, so the walker is the only thing that has to honor the mark
+  // an opening tag compiled on its own, for an element that is prepared in more than one version and has its contents and closing tag written by whatever picks between them
   //
-  // compiling it chooses a placeholder token of its own, which the template being compiled around it is still using, so that is put back afterwards
-  function compileOpeningTag (tag, closeTag) {
+  // one carrying a one line if is compiled as markup, since as text its if- attributes would be written out as they are: the element is compiled with nothing in it, and is marked to be written without its closing tag. the versions are always walked rather than emitted, so the walker is the only thing that has to honor the mark
+  //
+  // compiling it chooses a placeholder token of its own, which the template being compiled around it is still using, so that is put back afterward
+  function compileOpeningTag (tag, closeTag, attribs) {
+    if (!attribs.some(([name]) => name.startsWith('if-'))) {
+      const text = []
+      pushText(text, tag)
+      return text
+    }
     const outerToken = token
     const nodes = compileTemplate(tag + closeTag)
     token = outerToken
@@ -748,11 +751,15 @@ export function createCompiler (deps) {
     return !!el.attribs && Object.prototype.hasOwnProperty.call(el.attribs, 'parse')
   }
 
+  // an <inline> becomes a <style> or a <script> that keeps the rest of its attributes, such as a nonce. the model decides which of the two it is, so the opening tag of each is prepared here
   function claimInline (dom, el, slots) {
     const attribs = readAttribs(el)
     const node = makeNode('inline')
     node.css = attribValue(attribs, 'css')
     node.js = attribValue(attribs, 'js')
+    for (const name of Object.keys(el.attribs || {})) if (['css', 'js'].includes(name.split('-teddyduplicate')[0])) dom(el).removeAttr(name)
+    const attributes = splitTag(dom, el).openTag.slice('<inline'.length)
+    node.variants = ['style', 'script'].map(tag => compileOpeningTag(`<${tag}${attributes}`, `</${tag}>`, attribs))
     slots.push(node)
     dom(el).replaceWith(tokenFor(slots.length - 1))
   }
@@ -862,7 +869,7 @@ export function createCompiler (deps) {
   function hasConstructAncestor (el) {
     let parent = el.parent || el.parentNode
     while (parent) {
-      // a template's children sit in a fragment of its own, so the walk carries on from the template that fragment belongs to: a construct enclosing the template still encloses what is inside it
+      // a template's children sit in a fragment of its own, so the walk continues from the template that fragment belongs to: a construct enclosing the template still encloses what is inside it
       if (parent.teddyTemplateHost) {
         parent = parent.teddyTemplateHost
         continue
@@ -932,12 +939,6 @@ export function createCompiler (deps) {
     nodes.push(node)
   }
 
-  function notFoundBody (src) {
-    const nodes = []
-    pushTextNode(nodes, params.includeNotFoundBehavior === 'display' ? `Template "${src}" not found!` : '')
-    return nodes
-  }
-
   // nesting is how deep inside variable names this text sits: see MAX_NAME_NESTING
   function pushText (nodes, text, nesting = 0) {
     if (!text) return
@@ -985,7 +986,6 @@ export function createCompiler (deps) {
         const node = makeNode('computedVar')
         node.nameNodes = nameNodes
         node.flags = { ...variableFlags(`_${suffix}`), suffix }
-        node.source = text.slice(spanStart, close + 1)
         node.dollar = spanStart !== open
         nodes.push(node)
       } else {
@@ -994,9 +994,8 @@ export function createCompiler (deps) {
         const node = makeNode('var')
         node.name = inner
         node.flags = flags
-        node.source = text.slice(spanStart, close + 1)
         node.dollar = spanStart !== open
-        // only a raw variable can put markup into the page that a further look would parse: an escaped one cannot, and a no parse one is never looked at again
+        // only a raw variable can put markup into the page that a further look would parse: any other is text, or is never looked at again
         node.raw = flags.raw
         nodes.push(node)
       }
@@ -1052,7 +1051,7 @@ export function createCompiler (deps) {
 
   // a value that turned out to be a template: compiled, then rendered against the model in hand
   //
-  // the chain of values being resolved is kept so that a value which comes round again is recognized as a loop in the model rather than chased until something gives out
+  // the chain of values being resolved is kept so that a value which comes around again is recognized as a loop in the model rather than chased until something gives out
   function renderValue (text, model, state) {
     if (state.values.includes(text) || state.values.length >= MAX_VALUE_DEPTH) {
       if (params.verbosity > 0) {
@@ -1093,12 +1092,7 @@ export function createCompiler (deps) {
         case 'var': {
           // the name is split once for the life of the template rather than on every render
           if (node.path === null) node.path = node.flags.name.split('.')
-          const resolved = formatVariable(node.flags, getOrSetObjectByDotNotation(model, node.path), model)
-          // nothing to write, so the variable stays in the markup verbatim
-          if (!resolved) {
-            out += node.source
-            break
-          }
+          const resolved = formatVariable(node.flags, getOrSetObjectByDotNotation(model, node.path))
           // a variable that did not resolve keeps its own text, and the dollar of a ${name} form survives with it because teddy skips that substitution in this case
           if (node.dollar && resolved.skipTemplateLiteralReplacement) out += '$'
           out += writeValue(resolved, node.raw, model, state)
@@ -1125,7 +1119,7 @@ export function createCompiler (deps) {
           break
 
         case 'inline':
-          out += inlineBlock(node, model)
+          out += inlineBlock(node, model, state)
           break
 
         case 'computedVar':
@@ -1167,7 +1161,7 @@ export function createCompiler (deps) {
     return out
   }
 
-  // what a resolved variable actually writes. a value that turned out to hold {variables} or teddy tags of its own is a template and is rendered as one; anything else is already finished
+  // what a resolved variable actually writes. a |s value that turned out to hold {variables} or teddy tags of its own is a template and is rendered as one, and so is a |t value that holds {variables}; anything else is already finished
   //
   // a variable that did not resolve is left out of this: its text always holds a brace, and treating every missing variable as a template would cost the win for nothing
   function writeValue (resolved, raw, model, state) {
@@ -1181,17 +1175,13 @@ export function createCompiler (deps) {
   //
   // a plain variable holding a plain string is the overwhelming majority of what a page writes, and for that there is nothing to decide: escape it and write it. answering it here saves working out flags that were settled at compile time, building the object that carries the answer, and asking a second time whether the answer is finished
   //
-  // the one scan covers both jobs at once. a value with nothing in it that needs escaping and no {variable} of its own is finished, and a value that trips the scan is rare enough to be worth going back over
+  // the one scan covers both jobs at once. a value with nothing in it that needs escaping and no braces to hold is finished, and a value that trips the scan is rare enough to be worth going back over
   function quickValue (value) {
     const type = typeof value
-    // a string is asked about first because a string is what almost every variable holds, and the two questions it has to answer are answered by the one scan: nothing to escape and no {variable} of its own means the value is already what it writes
+    // a string is asked about first because a string is what almost every variable holds, and the two questions it has to answer are answered by the one scan: nothing to escape and no braces to hold means the value is already what it writes
     //
     // the empty string is not checked for: it trips nothing here and writes as itself, which is what the full path would decide too
-    if (type === 'string') {
-      if (!QUICK_VALUE_STOP.test(value)) return value
-      if (value.includes('{')) return undefined
-      return escapeEntities(value)
-    }
+    if (type === 'string') return QUICK_VALUE_STOP.test(value) ? escapeEntities(value, true) : value
     // a number writes itself and needs no scanning: there is nothing in one to escape and nothing in one that could be teddy code. zero is left to the full path because whether it writes "0" or nothing at all depends on a setting, and so is a NaN, which writes the variable's own text
     if (type === 'number') return value === 0 || Number.isNaN(value) ? undefined : value
     if (type === 'boolean') return value || undefined // false writes the variable's own text
@@ -1203,9 +1193,8 @@ export function createCompiler (deps) {
   // this is one call rather than the half dozen lines of branching it replaces, because those lines sat in the emitted function for every variable on the page and were almost never the ones taken. a shorter function is one v8 will inline into, and the branches are the same branches either way
   //
   // dollar says the variable was written in template literal form. a variable that did not resolve keeps its own text, and the dollar keeps its place in front of it
-  function slowValue (flags, value, raw, source, model, state, dollar) {
-    const resolved = formatVariable(flags, value, model)
-    if (resolved === null) return source
+  function slowValue (flags, value, raw, model, state, dollar) {
+    const resolved = formatVariable(flags, value)
     const text = writePlainValue(resolved, raw)
     const written = text === NEEDS_MODEL ? renderValue(resolved.text, model, state) : text
     return dollar && resolved.skipTemplateLiteralReplacement ? '$' + written : written
@@ -1213,7 +1202,7 @@ export function createCompiler (deps) {
 
   // what a resolved variable writes, when that can be answered without a model, and NEEDS_MODEL when it cannot
   //
-  // almost every value is finished the moment it is looked up, and the two that are not are a value holding a {variable} of its own and a raw value holding teddy markup. emitted code asks this first and only reaches for a model on the rare answer, which is what lets a loop body avoid building one at all
+  // almost every value is finished the moment it is looked up, and the two that are not are a |s or |t value holding a {variable} of its own and a |s value holding teddy markup. emitted code asks this first and only reaches for a model on the rare answer, which is what lets a loop body avoid building one at all
   function writePlainValue (resolved, raw) {
     const text = resolved.text
     if (typeof text !== 'string' || resolved.skipTemplateLiteralReplacement) return text
@@ -1281,7 +1270,7 @@ export function createCompiler (deps) {
       sent[name] = getOrSetObjectByDotNotation(model, name)
     }
     // a < is what lets a value end the script early with </script>, or change how the browser reads the rest of it with <!-- or <script, so none is written: \u003c means the same thing to JSON.parse
-    const json = JSON.stringify(sent).replace(/</g, '\\u003c')
+    const json = holdBraces(JSON.stringify(sent).replace(/</g, '\\u003c'))
     // naming a slot that no component defines is what keeps this out of a default slot: an empty slot attribute means the default slot, the same as writing none at all, while an element naming a slot that is not there is assigned to nothing and rendered nowhere
     return `<script type="application/json" class="teddy-component-model" slot="teddy-component-model">${json}</script>`
   }
@@ -1298,11 +1287,11 @@ export function createCompiler (deps) {
     return `<noteddy id="${holdOut(node.value)}"></noteddy>`
   }
 
-  function inlineBlock (node, model) {
+  function inlineBlock (node, model, state) {
     const css = lookupVar(node.css, model)
     const js = lookupVar(node.js, model)
-    if (css) return `<style>${css}</style>`
-    if (js) return `<script>${js}</script>`
+    if (css) return `${renderNodes(node.variants[0], model, state)}${holdBraces(css)}</style>`
+    if (js) return `${renderNodes(node.variants[1], model, state)}${holdBraces(js)}</script>`
     // teddy drops an inline that names neither
     warn(params, 'an <inline> has no css or js attribute, so it has been removed.', 2)
     return ''
@@ -1327,21 +1316,25 @@ export function createCompiler (deps) {
     // the variable as it is written back, by formatVariable as much as here
     const match = bracesPairUp(name) ? withoutAnyRawFlag(name) + written.suffix : withoutAnyRawFlag(name + written.suffix)
     const flags = VALID_VARIABLE.test(name) ? { ...written, match, name } : null
-    const resolved = flags ? formatVariable(flags, getOrSetObjectByDotNotation(model, name), model) : null
+    const resolved = flags ? formatVariable(flags, getOrSetObjectByDotNotation(model, name)) : null
     if (!resolved) return `${dollar ? '$' : ''}{${match}}`
     const prefix = dollar && resolved.skipTemplateLiteralReplacement ? '$' : ''
     return prefix + writeValue(resolved, flags.raw, model, state)
   }
 
-  // whether this candidate for a selected-value or checked-value is the one that carries the matching value
+  // whether this candidate for a selected-value or checked-value carries one of the values to mark
   //
-  // the values are compared as the model has them, so a |p or |s on either side, which only says how the value is written, makes no difference to whether they match: a |p value is held out of the markup until the render is finished, and would otherwise be compared as the placeholder it's held out as
+  // the values are compared as the model has them, so neither a flag on either side nor how a character is spelled in the page makes a difference to whether they match
   function selectionMarked (node, model) {
-    // teddy falls back to the attribute as written when the variable in it resolves to nothing
-    const target = resolveVars(node.valueSource, model) || node.valueSource
     // a candidate written inside a loop has had its own value substituted by the time it is compared, so it is compared substituted here too
     const own = resolveVars(node.ownValue, model)
-    return own === target
+    return node.valueSources.some(({ source, list }) => {
+      const values = list === null ? null : lookupVar(list, model)
+      // a list marks every candidate whose value is in it
+      if (Array.isArray(values) || values instanceof Set) return [...values].some(value => String(value) === own)
+      // teddy falls back to the attribute as written when the variable in it resolves to nothing
+      return (resolveVars(source, model) || source) === own
+    })
   }
 
   // whether one arm of a conditional chain is the one that applies
@@ -1440,8 +1433,9 @@ export function createCompiler (deps) {
     const markup = loadTemplate(src, { confined: true })
     // a name that is not a template is not kept: the model decides what it is, and keeping every name it ever made up would grow without end
     if (markup === null) {
-      warn(params, `an <include> has a src set to a template that could not be found: ${src}`, 2)
-      return notFoundBody(src)
+      const nodes = []
+      pushTextNode(nodes, missingMarkup(src, escapeEntities(src, true)))
+      return nodes
     }
     body = compileTemplate(markup, node.stack.concat(src))
     keepDynamicBody(node, src, body)
@@ -1466,7 +1460,7 @@ export function createCompiler (deps) {
     if (entry === undefined) {
       checkNotCycling(node.stack, src)
       const found = loadTemplate(src, { confined: true })
-      const markup = found === null ? missingMarkup(src) : found
+      const markup = found === null ? missingMarkup(src, escapeEntities(src, true)) : found
       const nextStack = node.stack.concat(src)
       const openNodes = []
       pushText(openNodes, `<${element}${node.openTag}>${mode === 'light' ? '' : '<template shadowrootmode="open">'}`)

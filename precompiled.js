@@ -4,7 +4,7 @@
 //
 // the shapes involved are not plain json. the same node list is reached from more than one place, an arm holds its branch and the branch holds the arm back, and a dynamic include keeps a map. so every object is written once into a table and referred to by its place in it, which handles sharing and circularity alike
 
-export const FORMAT = 4 // precompile version: a template compiled by one version of teddy and loaded by another whose format differs is refused rather than rendered into something wrong
+export const FORMAT = 5 // precompile version: a template compiled by one version of teddy and loaded by another whose format differs is refused rather than rendered into something wrong
 
 const REF = '$r'
 const MAP = '$m'
@@ -31,7 +31,7 @@ export function encode (value) {
 
     const seen = places.get(value)
     if (seen !== undefined) return { [REF]: seen }
-    // the place is claimed before the contents are written, so that something reaching back to this object finds a reference rather than going round again
+    // the place is claimed before the contents are written, so that something reaching back to this object finds a reference rather than going around again
     const place = table.length
     places.set(value, place)
     table.push(null)
