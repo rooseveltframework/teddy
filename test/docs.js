@@ -1,6 +1,6 @@
 // checks the component examples in the documentation against what teddy really renders
 //
-// every example in docs/statics/pages/usage.html is written by hand, and nothing about writing one stops it drifting from the markup teddy produces. these render the examples as the docs describe them and compare what comes out against what the page shows
+// every example in docs/statics/pages/usage.html is written by hand, and nothing about writing one keeps it from drifting away from the markup teddy produces. these render the examples as the docs describe them and compare what comes out against what the page shows
 //
 // an example that elides part of its output writes `...` where the elision is, so a documented block is read as the pieces around its elisions rather than as one string: each piece has to appear, in the order the doc shows it
 import test from 'node:test'

@@ -1,0 +1,8 @@
+{!
+  should keep the other attributes of <inline> tags, such as a nonce
+!}
+
+<inline css="inlineStyles" nonce="{nonce}" media="print"></inline>
+<inline js="inlineScript" nonce="{nonce}" if-something true='data-title="{typed}"' false="hidden"></inline>
+<loop through="letters" val="item"><inline js="item" nonce="{nonce}" type="module"></inline></loop>
+<inline js="missing" nonce="{nonce}"></inline>

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // what `npm run benchmark:compare` reaches: measures how fast teddy is at two versions, and says which scenarios got faster or slower, by how much, and whether that's more than the measurements disagree with themselves
 //
-// the version to compare against is checked out into a temporary git worktree, so the checkout being worked in is never touched: nothing is stashed, switched or rebuilt in place. both versions are measured by this checkout's benchmarker, so everything about the two runs is the same but teddy. their runs are taken in turn, one of each and then the other way round, so that the machine warming up or getting busier part way through slows both alike rather than one of them
+// the version to compare against is checked out into a temporary git worktree, so the checkout being worked in is never touched: nothing is stashed, switched or rebuilt in place. both versions are measured by this checkout's benchmarker, so everything about the two runs is the same but teddy. their runs are taken in turn, one of each and then the other way around, so that the machine warming up or getting busier part way through slows both alike rather than one of them
 //
 // it measures teddy alone, which is all a comparison of two versions of teddy needs, and writes nothing a full run writes: BENCHMARKS.md and BASELINE.json are left alone. what it found goes to the terminal and to COMPARISON.md
 
@@ -33,7 +33,7 @@ options
   --no-write                  print the comparison without writing COMPARISON.md
   --help                      this message
 
-the version compared against is built with this checkout's dependencies, in a temporary worktree that's removed afterwards
+the version compared against is built with this checkout's dependencies, in a temporary worktree that's removed afterward
 `
 
 // the options the suite itself takes, which are handed on to it as they are
@@ -145,7 +145,7 @@ function main () {
   const started = Date.now()
   console.log(`\nmeasuring ${base.label} and ${head.label}, ${options.runs} time${options.runs === 1 ? '' : 's'} each, taking turns\n`)
   for (let run = 0; run < options.runs; run++) {
-    // one of each, and then the other way round, so that neither version always goes first
+    // one of each, and then the other way around, so that neither version always goes first
     const order = run % 2 ? [['head', head], ['base', base]] : [['base', base], ['head', head]]
     for (const [which, side] of order) {
       done++

@@ -779,7 +779,7 @@ export default [
       },
       {
         // the template includes another whose argument includes the first one back again, so the loop runs through an <arg> rather than being a direct self include
-        message: 'should refuse to compile a template that includes itself, and name the templates leading round the loop (includes/includeInfiniteLoop.html)',
+        message: 'should refuse to compile a template that includes itself, and name the templates leading around the loop (includes/includeInfiniteLoop.html)',
         template: 'includes/includeInfiniteLoop',
         run: async (teddy, template, model, assert, expected) => {
           teddy.setVerbosity(0)
@@ -1199,10 +1199,83 @@ export default [
         expected: '<p>Some content</p><p>${nonexistentVar}</p>' // eslint-disable-line
       },
       {
-        message: 'should render nested {variables} (misc/nestedVars.html)',
+        message: 'should not render nested {variables} (misc/nestedVarsNoFlag.html)',
+        template: 'misc/nestedVarsNoFlag',
+        run: async (teddy, template, model, assert, expected) => assert(teddy.render(template, model), expected),
+        expected: '<p>Variable with a variable inside: {subVar}</p>'
+      },
+      {
+        // the flag asks for the {variables} in this value and no others: subVar is written as it is, its own {something} included
+        message: 'should render the nested {variables} of a {variable|t}, whose own values are written as they are (misc/nestedVars.html)',
         template: 'misc/nestedVars',
         run: async (teddy, template, model, assert, expected) => assert(teddy.render(template, model), expected),
-        expected: '<p>Variable with a variable inside: And another: Some content</p>'
+        expected: '<p>Variable with a variable inside: And another: {something}</p>'
+      },
+      {
+        message: 'should render the nested {variables|t} of a {variable|t}, and not render any nested {variables} of a {variable|t|p}',
+        run: async (teddy, template, model, assert, expected) => assert(teddy.render('<p>{welcome|t}</p><p>{welcome|t|p}</p>', { welcome: '{greeting|t}!', greeting: 'Hello {name}', name: 'Ada {x}', x: 'X' }), expected),
+        expected: '<p>Hello Ada {x}!</p><p>{greeting|t}!</p>'
+      },
+      {
+        // an argument is rendered before the template it's passed to is, so what a value holds is looked at again there, unless it's kept out of reach
+        message: 'should not render nested {variables} when the markup holding them is passed to another template, however that template writes it',
+        run: async (teddy, template, model, assert, expected) => {
+          teddy.setTemplate('typedTextLayout', '<h1 title="{title}">{title}</h1>{pageContent|s}<i>{pageContent|s|p}</i>')
+          return assert(teddy.render('<include src="typedTextLayout"><arg title>{typed}</arg><arg pageContent><p title="{typed}">{typed}{missing}</p></arg></include>', { typed: 'Hi {secret}', secret: 'SECRET' }), expected)
+        },
+        expected: '<h1 title="Hi {secret}">Hi {secret}</h1><p title="Hi {secret}">Hi {secret}{missing}</p><i><p title="Hi {secret}">Hi {secret}{missing}</p></i>'
+      },
+      {
+        message: 'should not let half a {variable} in a value join up with a brace in the template around it',
+        run: async (teddy, template, model, assert, expected) => {
+          teddy.setTemplate('typedTextLayout2', '<main>{pageContent|s}</main>')
+          return assert(teddy.render('<include src="typedTextLayout2"><arg pageContent>{<if a>{a}</if></arg></include>', { a: 'secret}', secret: 'SECRET' }), expected)
+        },
+        expected: '<main>{secret}</main>'
+      },
+      {
+        // the text between a script's braces is code of its own, and one naming something in the model, as this one does, is not a {variable}
+        message: 'should not render the {variables} in the text of an <inline> or in the model of a hydrating component when the markup holding them is passed on through another variable',
+        run: async (teddy, template, model, assert, expected) => {
+          teddy.setTemplate('typedTextLayout3', '<main>{pageContent|s}</main>')
+          teddy.setTemplate('typedTextWidget', '<b>ok</b>')
+          return assert(teddy.render('<include src="typedTextLayout3"><arg pageContent><inline js="script"></inline><inline css="style"></inline><include src="typedTextWidget" as="my-widget" mode="light" hydrate="typed"></include></arg></include>', { script: 'const {secret} = window', style: 'a{secret}', typed: '} {secret} {', secret: 'SECRET' }), expected)
+        },
+        expected: '<main><script>const {secret} = window</script><style>a{secret}</style><my-widget><b>ok</b><script type="application/json" class="teddy-component-model" slot="teddy-component-model">{"typed":"} {secret} {"}</script></my-widget></main>'
+      },
+      {
+        message: 'should put back the blocks held out of a page that is itself held out of its layout, and every copy of one that is written twice',
+        run: async (teddy, template, model, assert, expected) => {
+          teddy.setTemplate('heldOutLayout', '<main>{pageContent|s|p}</main><aside>{pageContent|s}</aside>')
+          return assert(teddy.render('<include src="heldOutLayout"><arg pageContent><pre>{a}</pre><noteddy>{b}</noteddy>{markup|s|p}</arg></include>', { a: 'A', b: 'B', markup: '<b>{a}</b>' }), expected)
+        },
+        expected: '<main><pre>{a}</pre>{b}<b>{a}</b></main><aside><pre>{a}</pre>{b}<b>{a}</b></aside>'
+      },
+      {
+        message: 'should compare the values of {variables} in a condition as the model has them, braces, quotes, and all',
+        run: async (teddy, template, model, assert, expected) => assert(teddy.render('<if typed="{other}">same</if><p if-typed="{different}" true="class=\'yes\'" false="class=\'no\'"></p>', { typed: 'O\'Brien & <b> "{x}"', other: 'O\'Brien & <b> "{x}"', different: 'O\'Brien & <b> "{y}"', x: 'X', y: 'X' }), expected),
+        expected: 'same<p class="no"></p>'
+      },
+      {
+        message: 'should compare a value passed through an <arg> with the value of a {variable} in a condition, braces, quotes, and all',
+        run: async (teddy, template, model, assert, expected) => {
+          teddy.setTemplate('comparedArg', '<if label="{typed}">same</if><if label="{other}">different</if>')
+          return assert(teddy.render('<include src="comparedArg"><arg label>{typed}</arg></include>', { typed: 'O\'Brien & <b> "{x}"', other: 'O\'Brien & <b> "{y}"', x: 'X', y: 'X' }), expected)
+        },
+        expected: 'same'
+      },
+      {
+        message: 'should look up a name built from a {variable} in a teddy element as the model has it, quotes and all',
+        run: async (teddy, template, model, assert, expected) => assert(teddy.render('<loop through="albums.{artist}" val="album">{album}</loop><if albums.{artist}>yes</if>', { artist: 'Guns N\' Roses', albums: { 'Guns N\' Roses': ['Lies'] } }), expected),
+        expected: 'Liesyes'
+      },
+      {
+        message: 'should escape the name of a template that is not there when it came from the model, and not render the {variables} in it',
+        run: async (teddy, template, model, assert, expected) => {
+          teddy.setTemplate('notFoundLayout', '<main>{pageContent|s}</main>')
+          return assert(teddy.render('<include src="notFoundLayout"><arg pageContent><include src="{page}"></include><include src="{page}" as="my-page" mode="light"></include></arg></include>', { page: '<b>{secret}', secret: 'SECRET' }), expected)
+        },
+        expected: '<main>Template "&lt;b&gt;{secret}" not found!<my-page>Template "&lt;b&gt;{secret}" not found!</my-page></main>'
       },
       {
         message: 'should not render nested {variables|p} (misc/nestedVarsParseFlag.html)',
@@ -1211,34 +1284,34 @@ export default [
         expected: '<p>Variable with a variable inside: {subVar}</p>'
       },
       {
-        // a value from the model is still parsed for {variables} of its own, but it doesn't get to unescape anything: a {variable|s} inside it is written escaped, as the value around it is
-        message: 'should write a {variable|s} that sits inside an escaped variable\'s value escaped (misc/rawFlagInsideEscapedVar.html)',
+        // a {variable|t}'s value is parsed for {variables} of its own, but it doesn't get to unescape anything: a {variable|s} inside it is written escaped, as the value around it is
+        message: 'should write a {variable|s} that sits inside a {variable|t}\'s value escaped (misc/rawFlagInsideEscapedVar.html)',
         template: 'misc/rawFlagInsideEscapedVar',
         run: async (teddy, template, model, assert, expected) => assert(teddy.render(template, model), expected),
         expected: '<p>Before &lt;span&gt;raw html&lt;/span&gt; after</p>'
       },
       {
         // a variable counts as raw when a |s turns up anywhere among its last few characters, so taking out only a |s that ends the variable left {x||ss} and {x||sh} raw
-        message: 'should write a {variable||ss} or {variable||sh} that sits inside an escaped variable\'s value escaped',
-        run: async (teddy, template, model, assert, expected) => assert(teddy.render('<p>{a}</p><p>{b}</p>', { a: '{evil||ss}', b: '{evil||sh}', evil: '<img src=x onerror=alert(1)>' }), expected),
+        message: 'should write a {variable||ss} or {variable||sh} that sits inside a {variable|t}\'s value escaped',
+        run: async (teddy, template, model, assert, expected) => assert(teddy.render('<p>{a|t}</p><p>{b|t}</p>', { a: '{evil||ss}', b: '{evil||sh}', evil: '<img src=x onerror=alert(1)>' }), expected),
         expected: '<p>&lt;img src=x onerror=alert(1)&gt;</p><p>&lt;img src=x onerror=alert(1)&gt;</p>'
       },
       {
-        message: 'should write a variable whose name is built from another variable and that sits inside an escaped variable\'s value escaped',
-        run: async (teddy, template, model, assert, expected) => assert(teddy.render('<p>{bio}</p>', { bio: '{names.{key}|s}', key: 'about', names: { about: '<img src=x onerror=alert(1)>' } }), expected),
+        message: 'should write a variable whose name is built from another variable and that sits inside a {variable|t}\'s value escaped',
+        run: async (teddy, template, model, assert, expected) => assert(teddy.render('<p>{bio|t}</p>', { bio: '{names.{key}|s}', key: 'about', names: { about: '<img src=x onerror=alert(1)>' } }), expected),
         expected: '<p>&lt;img src=x onerror=alert(1)&gt;</p>'
       },
       {
-        message: 'should leave the text of an escaped variable\'s value that is not a {variable} as it is when taking the |s flags out of the {variables} in it',
-        run: async (teddy, template, model, assert, expected) => assert(teddy.render('<p>{bio}</p>', { bio: 'cmd|sort {x {a|s} |s', a: 'A' }), expected),
+        message: 'should leave the text of a {variable|t}\'s value that is not a {variable} as it is when taking the |s flags out of the {variables} in it',
+        run: async (teddy, template, model, assert, expected) => assert(teddy.render('<p>{bio|t}</p>', { bio: 'cmd|sort {x {a|s} |s', a: 'A' }), expected),
         expected: '<p>cmd|sort {x {a} |s</p>'
       },
       {
         // the value is the model's to choose, so one made of braces or of pipes and esses, built to make a scan go back over itself, must not hold up the render
-        message: 'should take the |s flags out of an escaped variable\'s value in one pass however the value is built',
+        message: 'should take the |s flags out of a {variable|t}\'s value in one pass however the value is built',
         run: async (teddy, template, model, assert, expected) => {
           const started = Date.now()
-          teddy.render('<p>{a}</p><p>{b}</p>', { a: '{'.repeat(200000) + '|s', b: '{' + '|'.repeat(100000) + 's'.repeat(100000) + '}' })
+          teddy.render('<p>{a|t}</p><p>{b|t}</p>', { a: '{'.repeat(200000) + '|s', b: '{' + '|'.repeat(100000) + 's'.repeat(100000) + '}' })
           return assert(Date.now() - started < 2000, expected)
         },
         expected: true
@@ -1334,6 +1407,12 @@ export default [
         template: 'misc/inlineTag',
         run: async (teddy, template, model, assert, expected) => assert(teddy.render(template, model), expected),
         expected: '<div><style>body{font-family:sans-serif;}</style><script>console.log("hello")</script></div>'
+      },
+      {
+        message: 'should keep the other attributes of <inline> tags, such as a nonce (misc/inlineTagAttributes.html)',
+        template: 'misc/inlineTagAttributes',
+        run: async (teddy, template, model, assert, expected) => assert(teddy.render(template, { ...model, nonce: 'a+b/c=', typed: '"{nonce}"' }), expected),
+        expected: '<style nonce="a+b/c=" media="print">body{font-family:sans-serif;}</style><script nonce="a+b/c=" data-title="&#34;{nonce}&#34;">console.log("hello")</script><script nonce="a+b/c=" type="module">a</script><script nonce="a+b/c=" type="module">b</script><script nonce="a+b/c=" type="module">c</script>'
       },
       {
         message: 'should resolve {variables} in an <inline> tag\'s css and js attributes (misc/inlineTagVars.html)',
@@ -1552,7 +1631,7 @@ export default [
         message: 'should render special characters correctly when piped through a teddy noparse flagged variable (misc/specialChars.html)',
         template: 'misc/specialChars',
         run: async (teddy, template, model, assert, expected) => assert(teddy.render(template, model), expected),
-        expected: '<p>special .$&amp;@. chars</p>' // (escaped, since |p only stops the value being parsed)
+        expected: '<p>special .$&amp;@. chars</p>' // (escaped, since |p only stops the value from being parsed)
       },
       {
         message: 'should render empty strings as is for |p or |s variables that are empty strings (misc/emptyStringVariableFlags.html)',
@@ -1604,7 +1683,7 @@ export default [
         expected: true
       },
       {
-        // the flags at the end of a variable name built from other variables, such as the |s in {a{b}|s}, were read with /(?:\|[pshd])*$/. that is tried from every position in the name in turn, so a name from the model holding a long run of |p before something that is not a flag took time in the square of its length: this one took about 18 seconds. they're now read backwards from the end, a pair at a time
+        // the flags at the end of a variable name built from other variables, such as the |s in {a{b}|s}, were read with /(?:\|[pshd])*$/. that is tried from every position in the name in turn, so a name from the model holding a long run of |p before something that is not a flag took time in the square of its length: this one took about 18 seconds. they're now read backward from the end, a pair at a time
         message: 'should read the flags off a long variable name from the model without stalling',
         run: async (teddy, template, model, assert, expected) => {
           const started = performance.now()
@@ -2009,8 +2088,8 @@ export default [
     describe: 'Compiler',
     tests: [
       {
-        message: 'should compile a model value that is itself a template, such as an i18n string with a placeholder in it',
-        run: async (teddy, template, model, assert, expected) => assert(teddy.render('<p>{greeting}</p>', { greeting: 'Hello {name}', name: 'Ada' }), expected),
+        message: 'should compile a model value that is itself a template, such as an i18n string with a placeholder in it, when it is written with |t',
+        run: async (teddy, template, model, assert, expected) => assert(teddy.render('<p>{greeting|t}</p>', { greeting: 'Hello {name}', name: 'Ada' }), expected),
         expected: '<p>Hello Ada</p>'
       },
       {
@@ -2137,11 +2216,20 @@ export default [
         expected: '<main><p>&lt;img src=x onerror=alert(1)&gt;</p></main>'
       },
       {
-        // a value closing the variable early would otherwise point the template's own |s at any variable it liked once a layout parsed the page again
-        message: 'should not let the value a variable whose name is built from another variable was given close the variable early and take the template\'s |s flag elsewhere',
+        // a value closing the variable early would otherwise name any variable it liked once a layout parsed the page again
+        message: 'should not let the value a variable whose name is built from another variable was given close the variable early and name another',
         run: async (teddy, template, model, assert, expected) => {
           teddy.setTemplate('computedNameLayout3', '<main>{pageContent|s}</main>')
           return assert(teddy.render('<include src="computedNameLayout3"><arg pageContent><p>{names.{key}|s}</p></arg></include>', { key: 'x}{evil', names: { about: '<b>ok</b>' }, evil: '<img src=x onerror=alert(1)>' }), expected)
+        },
+        expected: '<main><p>{names.x}{evil|s}</p></main>'
+      },
+      {
+        // a name written with |s is read as markup, so its braces are braces, and the template's own |s must not end up on whatever they name
+        message: 'should not let the value a variable whose name is built from a {variable|s} was given take the template\'s |s flag elsewhere',
+        run: async (teddy, template, model, assert, expected) => {
+          teddy.setTemplate('computedNameLayout5', '<main>{pageContent|s}</main>')
+          return assert(teddy.render('<include src="computedNameLayout5"><arg pageContent><p>{names.{key|s}|s}</p></arg></include>', { key: 'x}{evil', names: { about: '<b>ok</b>' }, evil: '<img src=x onerror=alert(1)>' }), expected)
         },
         expected: '<main><p>{names.x}&lt;img src=x onerror=alert(1)&gt;</p></main>'
       },
@@ -2172,6 +2260,21 @@ export default [
         message: 'should apply a checked-value whose value comes from the model',
         run: async (teddy, template, model, assert, expected) => assert(teddy.render("<div checked-value='{pick}'><input type='checkbox' value='a'><input type='checkbox' value='b'></div>", { pick: 'b' }), expected),
         expected: '<div><input type="checkbox" value="a"><input type="checkbox" value="b" checked="checked"></div>'
+      },
+      {
+        message: 'should mark every candidate in a list a selected-value or checked-value names, whatever the list is made of',
+        run: async (teddy, template, model, assert, expected) => assert(teddy.render('<p checked-value="{form.{field}}"><loop through="days" val="day"><input type="checkbox" value="{day}"></loop></p><select multiple="multiple" selected-value="{picked|p}"><option value="1">1</option><option value="Tom &amp; Jerry">2</option><option value="b {x}">3</option></select><p checked-value="{none}"><input type="checkbox" value="mon"></p>', { field: 'days', form: { days: ['tue', 'b {x}'] }, days: ['mon', 'tue', 'b {x}'], picked: new Set([1, 'Tom & Jerry']), none: [], x: 'X' }), expected),
+        expected: '<p><input type="checkbox" value="mon"><input type="checkbox" value="tue" checked="checked"><input type="checkbox" value="b {x}" checked="checked"></p><select multiple="multiple"><option value="1" selected="selected">1</option><option value="Tom &amp; Jerry" selected="selected">2</option><option value="b X">3</option></select><p><input type="checkbox" value="mon"></p>'
+      },
+      {
+        message: 'should mark a candidate whose value holds a character that is escaped in a page, however the template spells it',
+        run: async (teddy, template, model, assert, expected) => assert(teddy.render('<select selected-value="{name}"><option value="O\'Brien">1</option><option value="O&#39;Brien">2</option><option value="{name}">3</option><option value="O&amp;#39;Brien">4</option></select><p checked-value="R&B"><input type="radio" value="R&amp;B"></p>', { name: 'O\'Brien' }), expected),
+        expected: '<select><option value="O\'Brien" selected="selected">1</option><option value="O&#39;Brien" selected="selected">2</option><option value="O&#39;Brien" selected="selected">3</option><option value="O&amp;#39;Brien">4</option></select><p><input type="radio" value="R&amp;B" checked="checked"></p>'
+      },
+      {
+        message: 'should mark what every one of several checked-values on an element names, whether each is written out or a {variable}',
+        run: async (teddy, template, model, assert, expected) => assert(teddy.render('<p checked-value="{one}" checked-value="b" checked-value="{two}"><input type="checkbox" value="a"><input type="checkbox" value="b"><input type="checkbox" value="c"><input type="checkbox" value="d"></p>', { one: 'a', two: 'c' }), expected),
+        expected: '<p><input type="checkbox" value="a" checked="checked"><input type="checkbox" value="b" checked="checked"><input type="checkbox" value="c" checked="checked"><input type="checkbox" value="d"></p>'
       },
       {
         message: 'should apply a one line if to options a selected-value from the model marks (misc/selectedValueOneLineIf.html)',
@@ -2234,7 +2337,7 @@ export default [
         expected: '<span>a:1</span><style>body{color:#fff}</style><script>console.log(1)</script><my-card><p>hi</p><script type="application/json" class="teddy-component-model" slot="teddy-component-model">{"theme":"dark"}</script></my-card><i>ok</i>'
       },
       {
-        message: 'should write out a value that refers back to itself rather than resolving forever, and say which values led round the loop',
+        message: 'should write out a value that refers back to itself rather than resolving forever, and say which values led around the loop',
         runNode: async (teddy, template, model, assert, expected) => {
           const said = []
           const error = console.error
@@ -2242,12 +2345,12 @@ export default [
           teddy.setVerbosity(1)
           let rendered
           try {
-            rendered = teddy.render('<p>{foo}</p>', { foo: '{bar}', bar: '{foo}' })
+            rendered = teddy.render('<p>{foo|t}</p>', { foo: '{bar|t}', bar: '{foo|t}' })
           } finally {
             console.error = error
             teddy.setVerbosity(0)
           }
-          assert(rendered === '<p>{bar}</p>' && said.length === 1 && said[0].includes('refers back to itself') && said[0].includes('"{bar}" -> "{foo}" -> "{bar}"'))
+          assert(rendered === '<p>{bar|t}</p>' && said.length === 1 && said[0].includes('refers back to itself') && said[0].includes('"{bar|t}" -> "{foo|t}" -> "{bar|t}"'))
         },
         expected: true
       },
@@ -2371,7 +2474,7 @@ export default [
         message: 'should not let a value from the model move a held out block when the markup holding it is passed on through another variable',
         run: async (teddy, template, model, assert, expected) => {
           teddy.setTemplate('compilerLayout6', '<main><h1>{title}</h1>{pageContent|s}</main>')
-          return assert(teddy.render('<include src="compilerLayout6"><arg title>{userTitle}</arg><arg pageContent><a title="{bio}">x</a>{missing}<div>{widget|s|p}</div></arg></include>', { bio: '{title}', userTitle: '<0 0', widget: '<b class="w">trusted</b>' }), expected)
+          return assert(teddy.render('<include src="compilerLayout6"><arg title>{userTitle}</arg><arg pageContent><a title="{bio|t}">x</a>{missing}<div>{widget|s|p}</div></arg></include>', { bio: '{title}', userTitle: '<0 0', widget: '<b class="w">trusted</b>' }), expected)
         },
         expected: '<main><h1>&amp;lt;0 0</h1><a title="&amp;lt;0 0">x</a>{missing}<div><b class="w">trusted</b></div></main>'
       },
@@ -2425,7 +2528,7 @@ export default [
     ]
   },
   {
-    // a template element keeps its children in a document fragment of its own rather than among its child nodes. cheerio does not, so node always read them: in a browser everything inside a <template> went missing, and a teddy tag written inside one was never evaluated
+    // a template element keeps its children in a document fragment of its own rather than among its child nodes. cheerio does not, so node always read them: in a browser everything inside a <template> disappeared, and a teddy tag written inside one was never evaluated
     //
     // these run in both halves, because agreeing is the whole point of them
     describe: 'Template elements',
